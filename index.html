@@ -181,7 +181,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <main>
 
 <section id="v-inicio">
- <div class="homehead"><div><h2>Mis exámenes</h2><p class="note" id="homeCount"></p></div><input class="search" id="q" type="search" placeholder="Buscar examen o grupo" aria-label="Buscar examen"></div>
+ <div class="homehead"><div><h2>Mis exámenes</h2><p class="note" id="homeCount"></p></div><input class="search" id="q" type="search" placeholder="Buscar por asignatura, grado o grupo" aria-label="Buscar examen"></div>
  <div class="card exlist" id="exCards"></div>
  <div class="tools">
   <button id="instBtn" hidden>Instalar en este equipo</button>
@@ -265,7 +265,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section id="v-ajustes" hidden>
  <div class="card pad"><div class="settings">
   <label class="f wide">Nombre del examen<input id="fName"></label>
-  <label class="f">Grupo<input id="fGroup"></label>
+  <label class="f wide">Asignatura<input id="fSubject" placeholder="Ej. Matemáticas"></label>
+  <label class="f">Grado<input id="fGrade" placeholder="Ej. 3°"></label>
+  <label class="f">Grupo<input id="fGroup" placeholder="Ej. B"></label>
   <label class="f">Preguntas<input id="fN" type="number" min="1" max="100" inputmode="numeric"></label>
   <label class="f">Opciones<select id="fOpts"><option value="4">A a D</option><option value="5">A a E</option></select></label>
   <label class="f">Escala<select id="fScale"><option value="10">0 a 10</option><option value="100">0 a 100</option></select></label>
@@ -291,10 +293,13 @@ function sample(){
   const names=['Ana Sofía Torres','Bruno Castillo','Camila Reyes','Diego Hernández','Elena Martínez','Fernando Ruiz','Gabriela Ortiz','Héctor Navarro'];
   const acc=[.95,.7,.85,.45,.9,.6,.8,.55];
   const st=names.map((nm,i)=>({id:uidGen(),name:nm,a:key.map(k=>{const x=r();return x<acc[i]?k:x>.97?'':L[Math.floor(r()*4)]})}));
-  return {id:uidGen(),sample:true,created:Date.now(),name:'Ciencias, segundo parcial',group:'3° B',n,opts:4,scale:10,pass:6,key,st};
+  return {id:uidGen(),sample:true,created:Date.now(),name:'Segundo parcial',subject:'Ciencias',grade:'3°',group:'B',n,opts:4,scale:10,pass:6,key,st};
 }
-function blank(){return {id:uidGen(),created:Date.now(),name:'Examen nuevo',group:'',n:20,opts:4,scale:10,pass:6,key:Array(20).fill(''),st:[]}}
+function blank(){return {id:uidGen(),created:Date.now(),name:'Examen nuevo',subject:'',grade:'',group:'',n:20,opts:4,scale:10,pass:6,key:Array(20).fill(''),st:[]}}
 const ex=()=>exams[cur];
+const gg=e=>[e.grade,e.group].filter(Boolean).join(' ');
+const tag=e=>[e.subject,gg(e)].filter(Boolean).join(' ');
+const fname=e=>[e.name,e.subject,gg(e)].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g,'-');
 function fit(e){
   const pad=a=>{a=(a||[]).slice(0,e.n);while(a.length<e.n)a.push('');return a.map(v=>L.slice(0,e.opts).includes(v)?v:'')};
   e.key=pad(e.key);e.st.forEach(s=>s.a=pad(s.a));
@@ -317,9 +322,9 @@ const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentCol
 const initials=t=>(t.match(/[A-Za-zÁÉÍÓÚÑáéíóúñ0-9]+/g)||['?']).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 function renderHome(){
   const q=($('#q').value||'').toLowerCase().trim();
-  const list=exams.map((e,i)=>[e,i]).filter(([e])=>!q||(e.name+' '+e.group).toLowerCase().includes(q));
+  const list=exams.map((e,i)=>[e,i]).filter(([e])=>!q||(e.name+' '+tag(e)).toLowerCase().includes(q));
   $('#homeCount').textContent=exams.length?`${exams.length} ${exams.length==1?'examen':'exámenes'}`:'';
-  $('#exCards').innerHTML=list.length?list.map(([e,i])=>{const s=stats(e);return `<button class="exrow" data-ex="${i}"><span class="av">${esc(initials(e.name))}</span><span><b>${esc(e.name)}</b><span>${e.group?esc(e.group)+' · ':''}${e.st.length} ${e.st.length==1?'alumno':'alumnos'} · ${s.n} calificados · ${new Date(e.created||Date.now()).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}</span></span><span class="avg">${s.n?fmt(e,s.avg):'—'}<small>promedio</small></span>${CHEV}</button>`}).join(''):`<div class="empty">${exams.length?'Ningún examen coincide con la búsqueda.':'Aún no tienes exámenes. Crea el primero con el botón Nuevo examen.'}</div>`;
+  $('#exCards').innerHTML=list.length?list.map(([e,i])=>{const s=stats(e);return `<button class="exrow" data-ex="${i}"><span class="av">${esc(gg(e)||initials(e.subject||e.name))}</span><span><b>${esc(e.subject?e.subject+' · '+e.name:e.name)}</b><span>${gg(e)?esc(gg(e))+' · ':''}${e.st.length} ${e.st.length==1?'alumno':'alumnos'} · ${s.n} calificados · ${new Date(e.created||Date.now()).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}</span></span><span class="avg">${s.n?fmt(e,s.avg):'—'}<small>promedio</small></span>${CHEV}</button>`}).join(''):`<div class="empty">${exams.length?'Ningún examen coincide con la búsqueda.':'Aún no tienes exámenes. Crea el primero con el botón Nuevo examen.'}</div>`;
 }
 /* ---------- examen ---------- */
 const IC={
@@ -335,7 +340,7 @@ const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function renderExam(){
   const e=ex(),s=stats(e),k=e.key.filter(Boolean).length;
   $('#exTitle').textContent=e.name;
-  $('#exChips').innerHTML=[e.group,`${e.n} preguntas`,`A–${L[e.opts-1]}`,`Escala 0–${e.scale}`,`Aprueba con ${e.pass}`].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  $('#exChips').innerHTML=[e.subject,e.grade?e.grade+' grado':'',e.group?'Grupo '+e.group:'',`${e.n} preguntas`,`A–${L[e.opts-1]}`,`Escala 0–${e.scale}`,`Aprueba con ${e.pass}`].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
   $('#sampleNote').hidden=!e.sample;
   $('#stats').innerHTML=[[s.n?fmt(e,s.avg):'—','Promedio'],[s.n?Math.round(s.ok/s.n*100)+'%':'—','Aprobados'],[`${s.n}/${e.st.length}`,'Calificados'],[`${k}/${e.n}`,'Clave']].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   const G=[['Preparar',[['clave','key','Clave de respuestas','Respuestas correctas',k==e.n?'Completa':`Faltan ${e.n-k}`,k<e.n],['alumnos','stu','Alumnos','Lista del grupo o Excel',`${e.st.length}`,!e.st.length],['hojas','pdf','Hojas de respuestas','Imprimir, PDF o imagen','',0]]],
@@ -494,20 +499,23 @@ function sheet(e,name,num){
   const p=[],t=(x,y,s,v,o={})=>p.push({k:'t',x,y,s,v,...o}),ln=(x1,y1,x2,y2)=>p.push({k:'l',x1,y1,x2,y2});
   [[10,10],[PW-17,10],[10,PH-17],[PW-17,PH-17]].forEach(([x,y])=>p.push({k:'r',x,y,w:7,h:7}));p.push({k:'r',x:24,y:10,w:5,h:5});
   t(22,24,5.2,e.name||'Examen',{b:1});t(PW-22,24,3.2,'Hoja de respuestas',{a:'r'});ln(22,28,PW-22,28);
-  t(22,37,3.2,'Nombre:');ln(38,38,140,38);if(name)t(40,36.6,4,name,{b:1});
-  t(146,37,3.2,'Grupo:');ln(160,38,PW-22,38);if(e.group)t(162,36.6,4,e.group,{b:1});
-  t(22,46,3.2,'Fecha:');ln(36,47,100,47);t(146,46,3.2,'Calificación:');p.push({k:'r',x:170,y:41,w:PW-22-170,h:8,o:1});
+  const cut=(v,n)=>v&&v.length>n?v.slice(0,n-1)+'…':v||'';
+  t(22,37,3.2,'Nombre:');ln(38,38,PW-22,38);if(name)t(40,36.6,4,cut(name,60),{b:1});
+  t(22,46,3.2,'Asignatura:');ln(42,47,98,47);if(e.subject)t(43,45.6,3.6,cut(e.subject,26),{b:1});
+  t(102,46,3.2,'Grado:');ln(113,47,126,47);if(e.grade)t(119.5,45.6,3.6,cut(e.grade,6),{b:1,a:'c'});
+  t(129,46,3.2,'Grupo:');ln(141,47,156,47);if(e.group)t(148.5,45.6,3.6,cut(e.group,6),{b:1,a:'c'});
+  t(159,46,3.2,'Fecha:');ln(170,47,PW-22,47);
+  t(150,56,3,'Calificación');p.push({k:'r',x:150,y:58,w:PW-22-150,h:10,o:1});
   t(22,56,3.2,'Número de lista',{b:1});
   const d=num?[Math.floor(num/10),num%10]:null;
   ['Decenas','Unidades'].forEach((lb,r)=>{const y=62+r*7;t(22,y+1.1,2.8,lb);for(let j=0;j<10;j++)p.push({k:'c',x:44+j*6.6,y,r:2.4,l:String(j),f:d&&d[r]===j,id:r,dg:j})});
   p.push({k:'r',x:118,y:58,w:9,h:9,o:1},{k:'r',x:128,y:58,w:9,h:9,o:1});if(d){t(122.5,64.6,5,String(d[0]),{a:'c',b:1});t(132.5,64.6,5,String(d[1]),{a:'c',b:1})}
-  t(142,61,2.8,'Rellena por completo un solo círculo');t(142,65,2.8,'por pregunta, con lápiz o pluma negra.');t(142,69,2.8,'No hagas otras marcas en la hoja.');
-  ln(22,76,PW-22,76);
+  ln(22,74,PW-22,74);t(22,79.6,2.7,'Instrucciones: rellena por completo un solo círculo por pregunta, con lápiz o pluma negra. No hagas otras marcas en la hoja.');
   const per=25,cols=Math.ceil(e.n/per),cw=(PW-44)/4,x0=22+(4-cols)*cw/2;
   for(let i=0;i<e.n;i++){const c=Math.floor(i/per),r=i%per,x=x0+c*cw,y=86+r*6.8;
     t(x+7,y+1.1,3,String(i+1),{a:'r',b:1});
     for(let j=0;j<e.opts;j++)p.push({k:'c',x:x+12+j*6.4,y,r:2.4,l:L[j],q:i})}
-  t(PW/2,PH-12,2.6,`${e.name||'Examen'}${e.group?' · '+e.group:''} · ${e.n} preguntas · Calificador Alumbra`,{a:'c'});
+  t(PW/2,PH-12,2.6,[tag(e),e.name||'Examen',e.n+' preguntas','Calificador Alumbra'].filter(Boolean).join(' · '),{a:'c'});
   return p;
 }
 
@@ -636,7 +644,7 @@ async function makePNG(){const e=ex(),m=$('#pdfMsg');m.textContent='Preparando i
   try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
     const c=document.createElement('canvas');c.width=2550;c.height=3300;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
-    await save(`Hoja de respuestas - ${e.name}${e.group?' '+e.group:''}.png`,blob,m,'Imagen lista (tamaño carta, 300 ppp).')}
+    await save(`Hoja de respuestas - ${fname(e)}.png`,blob,m,'Imagen lista (tamaño carta, 300 ppp).')}
   catch(err){m.textContent='No pude crear la imagen en este navegador. Usa Descargar PDF.'}
   URL.revokeObjectURL(url)}
 async function makePDF(){
@@ -646,7 +654,7 @@ async function makePDF(){
   const doc=new MiniPDF();
   const pages=named?e.st.map((s,i)=>sheet(e,s.name,i+1)):Array.from({length:Math.max(1,Math.min(200,+$('#copies').value||1))},()=>sheet(e));
   pages.forEach((p,i)=>{if(i)doc.addPage();toPDF(doc,p)});
-  await save(`Hojas - ${e.name}${e.group?' '+e.group:''}.pdf`,doc.output(),m,`PDF listo: ${pages.length} ${pages.length==1?'hoja':'hojas'}.`);
+  await save(`Hojas - ${fname(e)}.pdf`,doc.output(),m,`PDF listo: ${pages.length} ${pages.length==1?'hoja':'hojas'}.`);
 }
 async function save(filename,data,m,ok){
   const blob=data instanceof Blob&&data.type?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':filename.endsWith('.png')?'image/png':filename.endsWith('.pdf')?'application/pdf':'application/json'});
@@ -694,13 +702,13 @@ function view(){
   if(v!='inicio'&&!ex())v='inicio';
   Object.keys(TITLES).forEach(x=>$('#v-'+x).hidden=x!=v);
   $('#back').hidden=v=='inicio';$('#logo').hidden=v!='inicio';
-  $('#title').textContent=v=='inicio'?'Calificador Alumbra':v=='examen'?ex().name:TITLES[v];
+  $('#title').textContent=v=='inicio'?'Calificador Alumbra':v=='examen'?(ex().subject?ex().subject+' · ':'')+ex().name:TITLES[v];
   if(v!='revisar'){scanBox.hidden=true;scanBox.innerHTML=''}
   const e=ex();if(e)fit(e);
   ({inicio:renderHome,examen:renderExam,clave:renderKey,revisar:renderRev,alumnos:renderStu,resultados:renderRes,analisis:renderAna,hojas:renderHoja,ajustes:renderSet})[v]();
   window.scrollTo(0,0);
 }
-function renderSet(){const e=ex();$('#fName').value=e.name;$('#fGroup').value=e.group;$('#fN').value=e.n;$('#fOpts').value=e.opts;$('#fScale').value=e.scale;$('#fPass').value=e.pass;$('#delEx').textContent='Eliminar examen'}
+function renderSet(){const e=ex();$('#fName').value=e.name;$('#fGroup').value=e.group||'';$('#fGrade').value=e.grade||'';$('#fSubject').value=e.subject||'';$('#fN').value=e.n;$('#fOpts').value=e.opts;$('#fScale').value=e.scale;$('#fPass').value=e.pass;$('#delEx').textContent='Eliminar examen'}
 function openEx(i){cur=i;sel=0;flush();location.hash='examen'}
 
 /* ---------- eventos ---------- */
@@ -711,7 +719,7 @@ $('#exCards').addEventListener('click',ev=>{const c=ev.target.closest('[data-ex]
 $('#newEx').addEventListener('click',()=>{exams.unshift(blank());touch();cur=0;flush();location.hash='ajustes';setTimeout(()=>{$('#fName').focus();$('#fName').select()},50)});
 $('#dupEx').addEventListener('click',()=>{const e=ex(),c=JSON.parse(JSON.stringify(e));Object.assign(c,{id:uidGen(),created:Date.now(),name:e.name+' (copia)',group:'',st:[]});delete c.sample;exams.unshift(c);cur=0;touch();renderSet()});
 $('#delEx').addEventListener('click',ev=>{const b=ev.target;if(b.textContent!='¿Seguro? Toca otra vez'){b.textContent='¿Seguro? Toca otra vez';return}exams.splice(cur,1);cur=-1;flush();location.hash='inicio'});
-[['#fName','name'],['#fGroup','group']].forEach(([id,k])=>$(id).addEventListener('input',ev=>{ex()[k]=ev.target.value;touch()}));
+[['#fName','name'],['#fGroup','group'],['#fGrade','grade'],['#fSubject','subject']].forEach(([id,k])=>$(id).addEventListener('input',ev=>{ex()[k]=ev.target.value;touch()}));
 $('#fN').addEventListener('change',ev=>{const v=Math.max(1,Math.min(100,Math.round(+ev.target.value)||1));ev.target.value=v;ex().n=v;fit(ex());touch()});
 $('#fOpts').addEventListener('change',ev=>{ex().opts=+ev.target.value;fit(ex());touch()});
 $('#fScale').addEventListener('change',ev=>{const e=ex(),v=+ev.target.value;if(v!=e.scale){e.pass=Math.round(e.pass*v/e.scale*10)/10;e.scale=v;$('#fPass').value=e.pass}touch()});
@@ -744,7 +752,7 @@ $('#camIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',renderHoja));
 $('#pdfBtn').addEventListener('click',makePDF);$('#printBtn').addEventListener('click',printSheets);$('#pngBtn').addEventListener('click',makePNG);window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 $('#copyRes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tableText('\t'));$('#resMsg').textContent='Tabla copiada. Pégala en Excel o Google Sheets.'}catch(err){$('#resMsg').textContent='No se pudo copiar en este navegador.'}});
-$('#csvRes').addEventListener('click',()=>{const e=ex();save(`Calificaciones - ${e.name}${e.group?' '+e.group:''}.csv`,'﻿'+tableText(','),$('#resMsg'),'Archivo listo.')});
+$('#csvRes').addEventListener('click',()=>{const e=ex();save(`Calificaciones - ${fname(e)}.csv`,'﻿'+tableText(','),$('#resMsg'),'Archivo listo.')});
 $('#bkOut').addEventListener('click',()=>save(`Respaldo Alumbra ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,exams:exams.filter(e=>!e.sample)}),$('#homeMsg'),'Respaldo listo.'));
 $('#bkIn').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());const list=(d.exams||[]).filter(x=>x&&x.id&&Array.isArray(x.key)&&Array.isArray(x.st));if(!list.length)throw 0;
