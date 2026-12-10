@@ -3,139 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Calificador de exámenes</title>
+<title>Calificador Alumbra</title>
 <meta name="description" content="Califica exámenes de opción múltiple con la cámara del teléfono y genera las hojas de respuestas.">
-<meta name="theme-color" content="#d4432a">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Calificador">
+<meta name="apple-mobile-web-app-title" content="Alumbra">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday phone tool for teachers: quick, calm, sure
-   IDEA the printed bubble answer form: red dropout ink, black pencil marks, numbered rows
-   PICTURE the exam screen with one big red scan button over a grid of task tiles; the live bubble grid when reviewing
-   COLOUR white paper, graphite ink, dropout red app bar and actions, salmon tint for panels
-   TYPE Archivo 800 for titles and grades, Archivo for text
-   LAYOUT app bar, one column up to 960px; tiles 2 across on phone, 3-4 on desktop */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141010);--ink:light-dark(#1c1a19,#f2ece9);--mute:light-dark(#6b6360,#a89e9a);--drop:light-dark(#d4432a,#ff7a5c);--band:light-dark(#ffe1d6,#3a1d16);--panel:light-dark(#fff6f2,#1f1714);--line:light-dark(#efcfc4,#4a2c24);--ok:light-dark(#1f7a4d,#5fd39a)}
+/* VOICE professional teacher tool: sober, precise, calm
+   IDEA a well-made grading product; the printed bubble form's red ink survives as the single accent
+   PICTURE the exam overview card: title, four key figures and the scan action; the live bubble grid when reviewing
+   COLOUR light grey ground, white cards, near-black ink, one deep red accent, green only for correct
+   TYPE Inter 700 for titles and figures, Inter for text
+   LAYOUT white app bar; one column on phone; overview card left and grouped menu right on desktop */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e1014);--card:light-dark(#ffffff,#171a20);--ink:light-dark(#111827,#e8eaee);--mute:light-dark(#6b7280,#9aa1ad);--line:light-dark(#e3e6ea,#2a2f38);--acc:light-dark(#d9480f,#ff8a4c);--soft:light-dark(#fff1e6,#2e1d12);--ok:light-dark(#15803d,#4ade80);--drop:var(--acc);--panel:light-dark(#f8f9fb,#1c2028);--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
-h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
-h2{font-size:24px;margin-bottom:12px}
-.bar{position:sticky;top:0;z-index:5;background:#d4432a;color:#fff;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));min-height:60px}
-.bar h1{font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar button{background:transparent;border:0;color:#fff;min-width:44px;padding:6px}
-.bar svg{width:26px;height:26px;display:block}
-.logo{display:flex;align-items:center;gap:10px}
-main{max-width:960px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) 90px}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:700;letter-spacing:-.015em;line-height:1.15;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));min-height:58px}
+.bar h1{font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{background:transparent;border:0;color:var(--ink);min-width:40px;min-height:40px;padding:6px;border-radius:8px}
+.bar button:hover{background:var(--panel)}
+.bar svg{width:24px;height:24px;display:block}
+.logo svg{width:30px;height:30px}
+main{max-width:1080px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left)) 96px}
 input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
-input[type=radio]{width:20px;height:20px;min-height:0}
-:focus-visible{outline:3px solid var(--drop);outline-offset:2px}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink)}
-button.pri,.btn.pri{background:var(--ink);color:var(--bg)}
-button.warn{border-color:var(--drop);color:var(--drop)}
-.big{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;border-radius:14px;background:var(--drop);color:#fff;font-weight:800;font-size:19px;cursor:pointer;border:0}
-.big svg{width:28px;height:28px}
-label.f{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input[type=radio]{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
+button:hover,.btn:hover{background:var(--panel)}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{filter:brightness(.95)}
+button.warn{color:var(--acc)}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;cursor:pointer;border:0;text-decoration:none;box-shadow:var(--sh)}
+.big:hover{filter:brightness(.95)}
+.big svg{width:22px;height:22px}
+.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.alt:hover{filter:none;background:var(--panel)}
+label.f{display:flex;flex-direction:column;font-size:13px;font-weight:600;color:var(--mute);gap:6px}
 .note{font-size:14px;color:var(--mute);margin:6px 0 0}
 .msg{font-size:14px;min-height:1.4em;margin-top:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
 [hidden]{display:none!important}
 /* inicio */
-.cards{display:grid;gap:10px}
-.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);font-weight:400}
-.card b{font-size:18px;font-weight:800}
-.card span{font-size:14px;color:var(--mute)}
-.card i{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;font-size:26px;text-align:right;line-height:1}
-.card i small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));min-height:56px;border-radius:28px;padding:0 22px;background:var(--drop);color:#fff;border:0;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:4}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
-.sample{background:var(--panel);border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.homehead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.homehead h2{font-size:26px;margin:0}
+.homehead p{margin:2px 0 0}
+.search{max-width:320px}
+.exlist{overflow:hidden}
+.exrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto 20px;gap:14px;align-items:center;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:left;font-weight:400}
+.exrow:last-child{border-bottom:0}
+.av{width:44px;height:44px;border-radius:10px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:15px}
+.exrow b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exrow span{font-size:13px;color:var(--mute)}
+.exrow .avg{color:var(--ink);text-align:right;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
+.exrow .avg small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.chev{width:20px;height:20px;color:var(--mute)}
+.empty{padding:32px 20px;text-align:center;color:var(--mute)}
+.fab{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));min-height:52px;border-radius:14px;padding:0 20px;background:var(--acc);border:0;color:#fff;font-weight:600;box-shadow:0 6px 18px rgba(16,24,40,.18);z-index:4}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.sample{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}
 /* examen */
-.ehead{margin-bottom:14px}
-.ehead h2{font-size:clamp(26px,5vw,36px);margin:0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.stat{background:var(--panel);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1;white-space:nowrap}
-.stat span{font-size:13px;color:var(--mute)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:112px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;color:var(--ink)}
-.tile:hover{border-color:var(--drop)}
-.tile svg{width:28px;height:28px;color:var(--drop)}
-.tile b{font-size:16px}
-.tile span{font-size:13px;color:var(--mute);margin-top:auto}
+.exwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.hero{padding:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.hero h2{font-size:clamp(24px,4vw,30px);margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+.kpi{padding:12px 14px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:12px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.menu{display:flex;flex-direction:column;gap:16px}
+.mgroup h3{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px 4px}
+.mrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto 18px;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.mrow:last-child{border-bottom:0}
+.mrow:hover{background:var(--panel)}
+.mrow .ic{width:36px;height:36px;border-radius:9px;background:var(--soft);color:var(--acc);display:grid;place-items:center}
+.mrow .ic svg{width:20px;height:20px}
+.mrow b{font-weight:600}
+.mrow small{display:block;font-size:13px;color:var(--mute)}
+.mrow .st{font-size:13px;color:var(--mute);white-space:nowrap}
+.mrow .st.warn{color:var(--acc);font-weight:600}
 /* hoja / burbujas */
-.sheet{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px)}
-.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;border-bottom:1.5px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px);box-shadow:var(--sh)}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
 .grade{text-align:right}
-.grade b{display:block;font-size:clamp(44px,9vw,68px);font-weight:800;line-height:.95;letter-spacing:-.03em}
-.grade b.x{color:var(--drop)}
-.grade span{font-size:14px;color:var(--mute);white-space:nowrap}
-.fast{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:8px}
+.grade b{display:block;font-size:clamp(40px,8vw,56px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.grade b.x{color:var(--acc)}
+.grade span{font-size:13px;color:var(--mute);white-space:nowrap}
+.fast{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:8px}
 .grid{columns:auto 230px;column-gap:26px}
 .q{display:flex;align-items:center;gap:6px;break-inside:avoid;padding:3px 0}
-.qn{width:2.2em;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
+.qn{width:2.2em;text-align:right;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
 .q.ok .qn{color:var(--ok)}
-.q.x .qn{color:var(--drop)}
-.bub{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:1.5px solid var(--drop);color:var(--drop);background:var(--bg);font-size:13px;font-weight:600}
-.bub.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.bub.bad{background:var(--drop);border-color:var(--drop);color:#fff}
+.q.x .qn{color:var(--acc)}
+.bub{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:1.5px solid #d4432a;color:#d4432a;background:var(--card);font-size:12px;font-weight:600;box-shadow:none}
+.bub.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.bub.bad{background:var(--acc);border-color:var(--acc);color:#fff}
 .bub.key{outline:2px dashed var(--ok);outline-offset:2px}
 .pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;margin-bottom:12px}
 .pick button{padding:0}
-.namein{font-size:22px;font-weight:800;border-color:transparent;background:transparent;padding-left:0}
-.namein:focus{border-color:var(--line);padding-left:10px}
+.namein{font-size:20px;font-weight:700;border-color:transparent;background:transparent;padding-left:0}
+.namein:focus{border-color:var(--line);padding-left:12px}
 .scan{margin-bottom:16px}
-.scan canvas{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#000;margin-top:12px}
-.scan ul{margin:8px 0 0;padding-left:20px;color:var(--drop);font-size:14px}
+.scan canvas{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#000;margin-top:12px}
+.scan ul{margin:8px 0 0;padding-left:20px;color:var(--acc);font-size:14px}
 /* listas y tablas */
-.slist{display:flex;flex-direction:column;gap:6px;margin:14px 0}
-.sitem{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 6px 6px 10px;background:var(--panel);border-radius:10px}
-.sitem .n{color:var(--mute);font-variant-numeric:tabular-nums}
-.sitem i{font-style:normal;font-weight:800;white-space:nowrap}
-.sitem i.x{color:var(--drop)}
-.sitem button{min-height:40px;padding:4px 10px;font-size:14px}
+.slist{overflow:hidden;margin:14px 0}
+.sitem{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.sitem:last-child{border-bottom:0}
+.sitem .n{color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}
+.sitem i{font-style:normal;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sitem i.x{color:var(--acc)}
+.sitem button{min-height:36px;padding:4px 10px;font-size:13px;box-shadow:none}
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .import{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 details{margin-top:12px;font-size:15px}
 details textarea{min-height:120px;margin:8px 0}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{font-size:13px;color:var(--mute);font-weight:600}
+.tcard{overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--panel)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel);white-space:nowrap}
-.pill.x{color:var(--drop)}
-.item{display:grid;grid-template-columns:2.8em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
-.bar2{height:16px;background:var(--panel);border-radius:4px;overflow:hidden}
-.bar2 i{display:block;height:100%;background:var(--ink)}
-.bar2 i.x{background:var(--drop)}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok);white-space:nowrap}
+.pill.x{background:var(--soft);color:var(--acc)}
+.pill.o{background:var(--panel);color:var(--mute)}
+.rsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-bottom:16px}
+.rsum .card{padding:16px 18px}
+.rsum h3{font-size:14px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.dist span:first-child{white-space:nowrap}
+.dist{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.dist span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.bar2{height:14px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.bar2 i.x{background:var(--acc)}
+.item{display:grid;grid-template-columns:2.8em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
 .item small{grid-column:2/4;color:var(--mute);margin-top:-2px}
-.hoja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.paper{background:#fff;border-radius:6px;box-shadow:0 1px 0 var(--line),0 6px 24px rgba(0,0,0,.12);aspect-ratio:215.9/279.4}
+.hoja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.paper{background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(16,24,40,.12);aspect-ratio:215.9/279.4}
 .paper svg{width:100%;height:100%;display:block}
 .opt{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
 .opt input{margin-top:3px;flex:none}
-.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .settings .wide{grid-column:1/-1}
-@media(max-width:640px){.hoja{grid-template-columns:minmax(0,1fr)}.stat b{font-size:20px}table{font-size:13px}th,td{padding:6px 4px}}
-.alt{background:var(--bg);color:var(--drop);border:2px solid var(--drop);min-height:52px;font-size:17px;margin-top:10px;text-decoration:none}
+.pad{padding:clamp(16px,2.4vw,24px)}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .pp{width:215.9mm;height:279.4mm;break-after:page;page-break-after:always}#printArea svg{width:100%;height:100%;display:block}@page{size:letter;margin:0}body{background:#fff}}
+@media(max-width:860px){.exwrap,.rsum{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.hoja{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.acts{grid-template-columns:minmax(0,1fr)}.hero{padding:18px}th,td{padding:8px 8px;font-size:13px}.search{max-width:none}}
 @media(prefers-reduced-motion:no-preference){.bub{transition:background .12s,transform .12s}.bub:active{transform:scale(.9)}}
 </style>
 </head>
 <body>
 <header class="bar">
  <button id="back" aria-label="Regresar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
- <div class="logo" id="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" fill="#fff"/><circle cx="10" cy="11" r="3" fill="#1c1a19"/><circle cx="17" cy="11" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="24" cy="11" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="10" cy="21" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="17" cy="21" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="24" cy="21" r="3" fill="#1c1a19"/></svg></div>
- <h1 id="title">Calificador</h1>
+ <div class="logo" id="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><g stroke="#ffb703" stroke-width="2" stroke-linecap="round"><path d="M16 4.5v3"/><path d="M8.2 7.6l2 2.1"/><path d="M23.8 7.6l-2 2.1"/><path d="M5 14h3"/><path d="M24 14h3"/></g><circle cx="16" cy="18" r="7" fill="#ffb703"/><path d="M12.6 18.2l2.4 2.4 4.6-4.8" fill="none" stroke="#14213d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <h1 id="title">Calificador Alumbra</h1>
 </header>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="xlsIn" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
@@ -143,8 +181,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <main>
 
 <section id="v-inicio">
- <h2>Mis exámenes</h2>
- <div class="cards" id="exCards"></div>
+ <div class="homehead"><div><h2>Mis exámenes</h2><p class="note" id="homeCount"></p></div><input class="search" id="q" type="search" placeholder="Buscar examen o grupo" aria-label="Buscar examen"></div>
+ <div class="card exlist" id="exCards"></div>
  <div class="tools">
   <button id="instBtn" hidden>Instalar en este equipo</button>
   <button id="bkOut">Guardar respaldo</button>
@@ -156,12 +194,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </section>
 
 <section id="v-examen" hidden>
- <div class="sample" id="sampleNote" hidden>Este es un examen de ejemplo para que veas cómo funciona. Puedes borrarlo en Ajustes.</div>
- <div class="ehead"><h2 id="exTitle"></h2><p class="note" id="exSub"></p></div>
- <label class="big" for="camIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>Calificar con cámara</label>
- <a class="big alt" href="#hojas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H3v-8h18v8h-3M7 14h10v7H7z"/></svg>Imprimir hojas de respuestas</a>
- <div class="stats" id="stats"></div>
- <div class="tiles" id="tiles"></div>
+ <div class="sample" id="sampleNote" hidden>Examen de ejemplo para que veas cómo funciona. Puedes borrarlo en Ajustes.</div>
+ <div class="exwrap">
+  <div class="card hero">
+   <div class="chips" id="exChips"></div>
+   <h2 id="exTitle"></h2>
+   <div class="kpis" id="stats"></div>
+   <div class="acts">
+    <label class="big" for="camIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>Calificar con cámara</label>
+    <a class="big alt" href="#hojas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H3v-8h18v8h-3M7 14h10v7H7z"/></svg>Imprimir hojas</a>
+   </div>
+  </div>
+  <div class="menu" id="tiles"></div>
+ </div>
 </section>
 
 <section id="v-clave" hidden>
@@ -185,25 +230,26 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  </div>
  <p class="note">Archivo .xlsx o .csv. Uso la columna de nombres (o las de nombre y apellidos) y salto los nombres que ya están.</p>
  <p class="msg" id="impMsg"></p>
- <div class="slist" id="stuList"></div>
+ <div class="card slist" id="stuList"></div>
  <form class="add" id="addStu"><input id="newStu" placeholder="Agregar un alumno" aria-label="Nombre del alumno"><button class="pri">Agregar</button></form>
  <details><summary>Pegar varios nombres</summary><textarea id="paste" placeholder="Un nombre por renglón"></textarea><button id="pasteBtn">Agregar todos</button></details>
 </section>
 
 <section id="v-resultados" hidden>
- <div class="scroll"><table id="resTable"></table></div>
+ <div class="rsum" id="rsum"></div>
+ <div class="card tcard"><div class="scroll"><table id="resTable"></table></div></div>
  <div class="row" style="margin-top:14px"><button id="copyRes">Copiar tabla</button><button id="csvRes">Descargar CSV para Excel</button></div>
  <p class="msg" id="resMsg"></p>
 </section>
 
 <section id="v-analisis" hidden>
  <p class="note" style="margin:0 0 12px">Porcentaje del grupo que acertó cada pregunta. En rojo, las que acertó menos de la mitad: conviene revisarlas.</p>
- <div id="items"></div>
+ <div class="card pad" id="items"></div>
 </section>
 
 <section id="v-hojas" hidden>
  <div class="hoja">
-  <div>
+  <div class="card pad">
    <p class="note" style="margin-top:0">Tamaño carta, en PDF. Las marcas negras de las esquinas permiten calificarlas con la cámara; la app reconoce el número de lista.</p>
    <label class="opt"><input type="radio" name="mode" value="names" checked><span>Una hoja por alumno, con nombre y número de lista impresos (<b id="nStu"></b>)</span></label>
    <label class="opt"><input type="radio" name="mode" value="blank"><span>Hojas en blanco</span></label>
@@ -217,14 +263,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </section>
 
 <section id="v-ajustes" hidden>
- <div class="settings">
+ <div class="card pad"><div class="settings">
   <label class="f wide">Nombre del examen<input id="fName"></label>
   <label class="f">Grupo<input id="fGroup"></label>
   <label class="f">Preguntas<input id="fN" type="number" min="1" max="100" inputmode="numeric"></label>
   <label class="f">Opciones<select id="fOpts"><option value="4">A a D</option><option value="5">A a E</option></select></label>
   <label class="f">Escala<select id="fScale"><option value="10">0 a 10</option><option value="100">0 a 100</option></select></label>
   <label class="f">Mínimo aprobatorio<input id="fPass" type="number" min="0" step="0.5" inputmode="decimal"></label>
- </div>
+ </div></div>
  <div class="row" style="margin-top:28px"><button id="dupEx">Duplicar para otro grupo</button><button class="warn" id="delEx">Eliminar examen</button></div>
 </section>
 
@@ -267,13 +313,17 @@ function touch(){const e=ex();if(e&&e.sample){delete e.sample;$('#sampleNote').h
 function flush(){try{localStorage.setItem(KEY,JSON.stringify(exams.filter(e=>!e.sample)));localStorage.setItem('calif-cur',ex()?ex().id:'')}catch(err){}}
 
 /* ---------- inicio ---------- */
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+const initials=t=>(t.match(/[A-Za-zÁÉÍÓÚÑáéíóúñ0-9]+/g)||['?']).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 function renderHome(){
-  $('#exCards').innerHTML=exams.length?exams.map((e,i)=>{const s=stats(e);return `<button class="card" data-ex="${i}"><b>${esc(e.name)}</b><i>${s.n?fmt(e,s.avg):'—'}<small>promedio</small></i><span>${e.group?esc(e.group)+' · ':''}${e.st.length} ${e.st.length==1?'alumno':'alumnos'} · ${s.n} calificados · ${new Date(e.created||Date.now()).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</span></button>`}).join(''):'<p class="note">Aún no tienes exámenes. Crea el primero con el botón de abajo.</p>';
+  const q=($('#q').value||'').toLowerCase().trim();
+  const list=exams.map((e,i)=>[e,i]).filter(([e])=>!q||(e.name+' '+e.group).toLowerCase().includes(q));
+  $('#homeCount').textContent=exams.length?`${exams.length} ${exams.length==1?'examen':'exámenes'}`:'';
+  $('#exCards').innerHTML=list.length?list.map(([e,i])=>{const s=stats(e);return `<button class="exrow" data-ex="${i}"><span class="av">${esc(initials(e.name))}</span><span><b>${esc(e.name)}</b><span>${e.group?esc(e.group)+' · ':''}${e.st.length} ${e.st.length==1?'alumno':'alumnos'} · ${s.n} calificados · ${new Date(e.created||Date.now()).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}</span></span><span class="avg">${s.n?fmt(e,s.avg):'—'}<small>promedio</small></span>${CHEV}</button>`}).join(''):`<div class="empty">${exams.length?'Ningún examen coincide con la búsqueda.':'Aún no tienes exámenes. Crea el primero con el botón Nuevo examen.'}</div>`;
 }
-
 /* ---------- examen ---------- */
 const IC={
-  key:'<path d="M14 10a4 4 0 1 1-1.2-2.8L21 7v3h-2v2h-2v2h-3"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
   rev:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="9" cy="8" r="1.5" fill="currentColor"/><circle cx="9" cy="13" r="1.5"/><circle cx="15" cy="13" r="1.5" fill="currentColor"/><circle cx="15" cy="8" r="1.5"/><path d="M8 18h8"/>',
   res:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   ana:'<path d="M4 6h10M4 12h16M4 18h7"/>',
@@ -285,11 +335,14 @@ const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function renderExam(){
   const e=ex(),s=stats(e),k=e.key.filter(Boolean).length;
   $('#exTitle').textContent=e.name;
-  $('#exSub').textContent=`${e.group?e.group+' · ':''}${e.n} preguntas, opciones A a ${L[e.opts-1]} · escala 0 a ${e.scale}`;
+  $('#exChips').innerHTML=[e.group,`${e.n} preguntas`,`A–${L[e.opts-1]}`,`Escala 0–${e.scale}`,`Aprueba con ${e.pass}`].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
   $('#sampleNote').hidden=!e.sample;
-  $('#stats').innerHTML=[[s.n?fmt(e,s.avg):'—','Promedio'],[`${s.ok}/${s.n}`,'Aprobados'],[`${s.n}/${e.st.length}`,'Calificados']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  const t=[['clave','key','Clave',k==e.n?'Completa':`${k} de ${e.n}`],['revisar','rev','Revisar hojas','Corregir o capturar a mano'],['resultados','res','Resultados',`${s.n} calificados`],['analisis','ana','Análisis por pregunta','Qué falló el grupo'],['alumnos','stu','Alumnos',`${e.st.length} en la lista`],['hojas','pdf','Hojas de respuestas','PDF para imprimir'],['ajustes','set','Ajustes','Preguntas, escala, grupo']];
-  $('#tiles').innerHTML=t.map(x=>`<a class="tile" href="#${x[0]}">${ico(x[1])}<b>${x[2]}</b><span>${esc(x[3])}</span></a>`).join('');
+  $('#stats').innerHTML=[[s.n?fmt(e,s.avg):'—','Promedio'],[s.n?Math.round(s.ok/s.n*100)+'%':'—','Aprobados'],[`${s.n}/${e.st.length}`,'Calificados'],[`${k}/${e.n}`,'Clave']].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const G=[['Preparar',[['clave','key','Clave de respuestas','Respuestas correctas',k==e.n?'Completa':`Faltan ${e.n-k}`,k<e.n],['alumnos','stu','Alumnos','Lista del grupo o Excel',`${e.st.length}`,!e.st.length],['hojas','pdf','Hojas de respuestas','Imprimir, PDF o imagen','',0]]],
+    ['Calificar',[['revisar','rev','Revisar hojas','Corregir o capturar a mano',`${s.n}/${e.st.length}`,0]]],
+    ['Reportes',[['resultados','res','Resultados','Calificaciones del grupo','',0],['analisis','ana','Análisis por pregunta','Qué preguntas falló el grupo','',0]]],
+    ['Configuración',[['ajustes','set','Ajustes del examen','Preguntas, escala, grupo','',0]]]];
+  $('#tiles').innerHTML=G.map(([h,rows])=>`<div class="mgroup"><h3>${h}</h3><div class="card">${rows.map(x=>`<a class="mrow" href="#${x[0]}"><span class="ic">${ico(x[1])}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="st ${x[5]?'warn':''}">${esc(x[4])}</span>${CHEV}</a>`).join('')}</div></div>`).join('');
 }
 
 /* ---------- burbujas ---------- */
@@ -410,9 +463,13 @@ async function importFile(f){
 /* ---------- resultados ---------- */
 function rows(e){return e.st.map((s,i)=>{const r=score(e,s);return [i+1,s.name,r.c,r.k,done(s)?fmt(e,r.g):'',done(s)?(passes(e,r.g)?'Aprobado':'No aprobado'):'Sin calificar']})}
 function renderRes(){
-  const e=ex();
+  const e=ex(),s=stats(e);
+  if(s.n){const g=s.g,step=e.scale/10,bk=[];for(let b=10;b>=5;b--)bk.push([b==5?`${fmt(e,5*step)} o menos`:b==10?fmt(e,10*step):`${fmt(e,b*step)} a ${fmt(e,b*step+step*.9)}`,g.filter(v=>{const t=Math.round(v/step*10)/10;return b==5?t<6:b==10?t>=10:t>=b&&t<b+1}).length,b*step<e.pass]);
+    const mx=Math.max(...bk.map(x=>x[1]),1);
+    $('#rsum').innerHTML=`<div class="card"><h3>Resumen</h3><div class="kpis" style="margin:0">${[[fmt(e,s.avg),'Promedio'],[Math.round(s.ok/s.n*100)+'%','Aprobados'],[fmt(e,Math.max(...g)),'Más alta'],[fmt(e,Math.min(...g)),'Más baja']].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></div><div class="card"><h3>Distribución de calificaciones</h3>${bk.map(x=>`<div class="dist"><span>${x[0]}</span><div class="bar2"><i class="${x[2]?'x':''}" style="width:${x[1]/mx*100}%"></i></div><span>${x[1]}</span></div>`).join('')}</div>`}
+  else $('#rsum').innerHTML='';
   $('#resTable').innerHTML='<thead><tr><th class="n">No.</th><th>Alumno</th><th class="n">Aciertos</th><th class="n">Calif.</th><th>Estado</th></tr></thead><tbody>'+
-   (e.st.length?rows(e).map(r=>`<tr><td class="n">${r[0]}</td><td>${esc(r[1])}</td><td class="n">${r[4]?r[2]+' / '+r[3]:''}</td><td class="n"><b>${r[4]||'—'}</b></td><td><span class="pill ${r[5]=='No aprobado'?'x':''}">${r[5]}</span></td></tr>`).join(''):'<tr><td colspan="5" class="note">Sin alumnos todavía.</td></tr>')+'</tbody>';
+   (e.st.length?rows(e).map(r=>`<tr><td class="n">${r[0]}</td><td>${esc(r[1])}</td><td class="n">${r[4]?r[2]+' / '+r[3]:''}</td><td class="n"><b>${r[4]||'—'}</b></td><td><span class="pill ${r[5]=='No aprobado'?'x':r[5]=='Sin calificar'?'o':''}">${r[5]}</span></td></tr>`).join(''):'<tr><td colspan="5" class="note">Sin alumnos todavía.</td></tr>')+'</tbody>';
 }
 function renderAna(){
   const e=ex(),d=e.st.filter(done);let h='';
@@ -450,7 +507,7 @@ function sheet(e,name,num){
   for(let i=0;i<e.n;i++){const c=Math.floor(i/per),r=i%per,x=x0+c*cw,y=86+r*6.8;
     t(x+7,y+1.1,3,String(i+1),{a:'r',b:1});
     for(let j=0;j<e.opts;j++)p.push({k:'c',x:x+12+j*6.4,y,r:2.4,l:L[j],q:i})}
-  t(PW/2,PH-12,2.6,`${e.name||'Examen'}${e.group?' · '+e.group:''} · ${e.n} preguntas`,{a:'c'});
+  t(PW/2,PH-12,2.6,`${e.name||'Examen'}${e.group?' · '+e.group:''} · ${e.n} preguntas · Calificador Alumbra`,{a:'c'});
   return p;
 }
 
@@ -637,7 +694,7 @@ function view(){
   if(v!='inicio'&&!ex())v='inicio';
   Object.keys(TITLES).forEach(x=>$('#v-'+x).hidden=x!=v);
   $('#back').hidden=v=='inicio';$('#logo').hidden=v!='inicio';
-  $('#title').textContent=v=='inicio'?'Calificador':v=='examen'?ex().name:TITLES[v];
+  $('#title').textContent=v=='inicio'?'Calificador Alumbra':v=='examen'?ex().name:TITLES[v];
   if(v!='revisar'){scanBox.hidden=true;scanBox.innerHTML=''}
   const e=ex();if(e)fit(e);
   ({inicio:renderHome,examen:renderExam,clave:renderKey,revisar:renderRev,alumnos:renderStu,resultados:renderRes,analisis:renderAna,hojas:renderHoja,ajustes:renderSet})[v]();
@@ -649,6 +706,7 @@ function openEx(i){cur=i;sel=0;flush();location.hash='examen'}
 /* ---------- eventos ---------- */
 window.addEventListener('hashchange',view);
 $('#back').addEventListener('click',()=>{location.hash=location.hash.slice(1)=='examen'?'inicio':'examen'});
+$('#q').addEventListener('input',renderHome);
 $('#exCards').addEventListener('click',ev=>{const c=ev.target.closest('[data-ex]');if(c)openEx(+c.dataset.ex)});
 $('#newEx').addEventListener('click',()=>{exams.unshift(blank());touch();cur=0;flush();location.hash='ajustes';setTimeout(()=>{$('#fName').focus();$('#fName').select()},50)});
 $('#dupEx').addEventListener('click',()=>{const e=ex(),c=JSON.parse(JSON.stringify(e));Object.assign(c,{id:uidGen(),created:Date.now(),name:e.name+' (copia)',group:'',st:[]});delete c.sample;exams.unshift(c);cur=0;touch();renderSet()});
@@ -687,7 +745,7 @@ document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('cha
 $('#pdfBtn').addEventListener('click',makePDF);$('#printBtn').addEventListener('click',printSheets);$('#pngBtn').addEventListener('click',makePNG);window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 $('#copyRes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tableText('\t'));$('#resMsg').textContent='Tabla copiada. Pégala en Excel o Google Sheets.'}catch(err){$('#resMsg').textContent='No se pudo copiar en este navegador.'}});
 $('#csvRes').addEventListener('click',()=>{const e=ex();save(`Calificaciones - ${e.name}${e.group?' '+e.group:''}.csv`,'﻿'+tableText(','),$('#resMsg'),'Archivo listo.')});
-$('#bkOut').addEventListener('click',()=>save(`Respaldo calificador ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,exams:exams.filter(e=>!e.sample)}),$('#homeMsg'),'Respaldo listo.'));
+$('#bkOut').addEventListener('click',()=>save(`Respaldo Alumbra ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,exams:exams.filter(e=>!e.sample)}),$('#homeMsg'),'Respaldo listo.'));
 $('#bkIn').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());const list=(d.exams||[]).filter(x=>x&&x.id&&Array.isArray(x.key)&&Array.isArray(x.st));if(!list.length)throw 0;
     exams=exams.filter(e=>!e.sample);list.forEach(x=>{const i=exams.findIndex(e=>e.id===x.id);if(i>=0)exams[i]=x;else exams.push(x)});flush();renderHome();$('#homeMsg').textContent=`Restauré ${list.length} ${list.length==1?'examen':'exámenes'}.`}

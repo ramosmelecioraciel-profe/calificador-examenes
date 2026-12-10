@@ -1,4 +1,4 @@
-# Calificador de exámenes
+# Calificador Alumbra
 
 App web para docentes: genera hojas de respuestas de opción múltiple (PDF tamaño carta), captura la clave y califica a cada alumno tomando una foto de su hoja con la cámara del teléfono.
 
