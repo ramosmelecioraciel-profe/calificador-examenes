@@ -383,15 +383,17 @@ function readCSV(text){
     if(qt){if(ch=='"'&&l[i+1]=='"'){cell+='"';i++}else if(ch=='"')qt=false;else cell+=ch}
     else if(ch=='"')qt=true;else if(ch==sep){out.push(cell);cell=''}else cell+=ch}out.push(cell);return out});
 }
+const HDR=/^\s*(nombres?|nombre\s*\(s\)|nombre\s+(completo|del\s+alumn[oa]|del\s+estudiante)|apellidos?|apellido\s+(paterno|materno)|alumn[oa]s?|estudiantes?)\s*[:.]?\s*$/i;
 function namesFrom(rows){
   rows=rows.map(r=>Array.from(r||[],v=>String(v??'').trim())).filter(r=>r.some(Boolean));if(!rows.length)return [];
   const isNum=v=>/^\d+([.,]\d+)?$/.test(v);
-  let hi=rows.slice(0,5).findIndex(r=>r.some(v=>/nombre|apellido|alumno|estudiante/i.test(v)));
+  let hi=rows.slice(0,25).findIndex(r=>r.some(v=>v.length<=40&&HDR.test(v)));
+  if(hi<0)hi=rows.slice(0,5).findIndex(r=>r.some(v=>v.length<=40&&/nombre|apellido|alumno|estudiante/i.test(v)));
   let cols,body;
   if(hi>=0){const h=rows[hi];cols=h.map((v,i)=>/nombre|apellido|alumno|estudiante/i.test(v)?i:-1).filter(i=>i>=0);body=rows.slice(hi+1)}
   else{const w=Math.max(...rows.map(r=>r.length));let best=0,bs=-1;
     for(let i=0;i<w;i++){const sc=rows.filter(r=>r[i]&&!isNum(r[i])).length;if(sc>bs){bs=sc;best=i}}cols=[best];body=rows}
-  return body.map(r=>cols.map(i=>r[i]||'').filter(Boolean).join(' ').replace(/\s+/g,' ').trim()).filter(x=>x&&!isNum(x));
+  return body.map(r=>cols.map(i=>r[i]||'').filter(Boolean).join(' ').replace(/\s+/g,' ').trim()).filter(x=>x&&!isNum(x)&&!HDR.test(x));
 }
 async function importFile(f){
   const m=$('#impMsg');m.textContent='Leyendo la lista…';
@@ -698,7 +700,7 @@ $('#instBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.
 /* ---------- inicio de la app ---------- */
 let stored=null;try{stored=JSON.parse(localStorage.getItem(KEY)||'null')}catch(err){}
 exams=stored&&stored.length?stored:[sample()];
-exams.forEach(fit);
+exams.forEach(e=>{e.st=e.st.filter(x=>!(HDR.test(x.name)&&!x.a.some(Boolean)));fit(e)});
 try{const id=localStorage.getItem('calif-cur');cur=exams.findIndex(e=>e.id===id)}catch(err){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
