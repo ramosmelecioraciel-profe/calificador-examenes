@@ -183,6 +183,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section id="v-inicio">
  <div class="homehead"><div><h2>Mis exámenes</h2><p class="note" id="homeCount"></p></div><input class="search" id="q" type="search" placeholder="Buscar por asignatura, grado o grupo" aria-label="Buscar examen"></div>
  <div class="card exlist" id="exCards"></div>
+ <div class="card pad" style="margin-top:16px"><label class="f">Nombre de la escuela (aparece en todas las hojas de respuestas)<input class="fSchool" placeholder="Ej. Escuela Secundaria Técnica No. 12"></label></div>
  <div class="tools">
   <button id="instBtn" hidden>Instalar en este equipo</button>
   <button id="bkOut">Guardar respaldo</button>
@@ -250,6 +251,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section id="v-hojas" hidden>
  <div class="hoja">
   <div class="card pad">
+   <label class="f" style="margin-bottom:12px">Nombre de la escuela<input class="fSchool" placeholder="Ej. Escuela Secundaria Técnica No. 12"></label>
    <p class="note" style="margin-top:0">Tamaño carta, en PDF. Las marcas negras de las esquinas permiten calificarlas con la cámara; la app reconoce el número de lista.</p>
    <label class="opt"><input type="radio" name="mode" value="names" checked><span>Una hoja por alumno, con nombre y número de lista impresos (<b id="nStu"></b>)</span></label>
    <label class="opt"><input type="radio" name="mode" value="blank"><span>Hojas en blanco</span></label>
@@ -264,6 +266,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <section id="v-ajustes" hidden>
  <div class="card pad"><div class="settings">
+  <label class="f wide">Escuela (para todas las hojas)<input class="fSchool" placeholder="Ej. Escuela Secundaria Técnica No. 12"></label>
   <label class="f wide">Nombre del examen<input id="fName"></label>
   <label class="f wide">Asignatura<input id="fSubject" placeholder="Ej. Matemáticas"></label>
   <label class="f">Grado<input id="fGrade" placeholder="Ej. 3°"></label>
@@ -285,6 +288,8 @@ const L='ABCDE';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const KEY='calif-examenes-v1';
+let school='';try{school=localStorage.getItem('alumbra-escuela')||''}catch(err){}
+function setSchool(v){school=v;try{localStorage.setItem('alumbra-escuela',v)}catch(err){}document.querySelectorAll('.fSchool').forEach(i=>{if(i.value!==v)i.value=v});if(ex()&&!$('#v-hojas').hidden)renderHoja()}
 let exams=[],cur=-1,sel=0;
 
 function sample(){
@@ -498,6 +503,7 @@ const PW=215.9,PH=279.4;
 function sheet(e,name,num){
   const p=[],t=(x,y,s,v,o={})=>p.push({k:'t',x,y,s,v,...o}),ln=(x1,y1,x2,y2)=>p.push({k:'l',x1,y1,x2,y2});
   [[10,10],[PW-17,10],[10,PH-17],[PW-17,PH-17]].forEach(([x,y])=>p.push({k:'r',x,y,w:7,h:7}));p.push({k:'r',x:24,y:10,w:5,h:5});
+  if(school)t(PW/2,15.6,3.4,school.length>70?school.slice(0,69)+'…':school,{a:'c',b:1});
   t(22,24,5.2,e.name||'Examen',{b:1});t(PW-22,24,3.2,'Hoja de respuestas',{a:'r'});ln(22,28,PW-22,28);
   const cut=(v,n)=>v&&v.length>n?v.slice(0,n-1)+'…':v||'';
   t(22,37,3.2,'Nombre:');ln(38,38,PW-22,38);if(name)t(40,36.6,4,cut(name,60),{b:1});
@@ -736,6 +742,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset&&t.dataset.del!==undefined){const i=+t.dataset.del;if(delArm===i){ex().st.splice(i,1);delArm=-1;touch()}else delArm=i;renderStu()}
 });
 document.addEventListener('input',ev=>{
+  if(ev.target.classList.contains('fSchool')){setSchool(ev.target.value);return}
   const e=ex();if(!e)return;
   if(ev.target.id=='stuFast'){const s=e.st[sel],a=parse(ev.target.value,e);s.a=Array.from({length:e.n},(_,i)=>a[i]||'');renderStuGrid();touch()}
   if(ev.target.id=='keyFast'){const a=parse(ev.target.value,e);e.key=Array.from({length:e.n},(_,i)=>a[i]||'');renderKey();touch()}
@@ -753,9 +760,9 @@ document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('cha
 $('#pdfBtn').addEventListener('click',makePDF);$('#printBtn').addEventListener('click',printSheets);$('#pngBtn').addEventListener('click',makePNG);window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 $('#copyRes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tableText('\t'));$('#resMsg').textContent='Tabla copiada. Pégala en Excel o Google Sheets.'}catch(err){$('#resMsg').textContent='No se pudo copiar en este navegador.'}});
 $('#csvRes').addEventListener('click',()=>{const e=ex();save(`Calificaciones - ${fname(e)}.csv`,'﻿'+tableText(','),$('#resMsg'),'Archivo listo.')});
-$('#bkOut').addEventListener('click',()=>save(`Respaldo Alumbra ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,exams:exams.filter(e=>!e.sample)}),$('#homeMsg'),'Respaldo listo.'));
+$('#bkOut').addEventListener('click',()=>save(`Respaldo Alumbra ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,school,exams:exams.filter(e=>!e.sample)}),$('#homeMsg'),'Respaldo listo.'));
 $('#bkIn').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());const list=(d.exams||[]).filter(x=>x&&x.id&&Array.isArray(x.key)&&Array.isArray(x.st));if(!list.length)throw 0;
+  try{const d=JSON.parse(await f.text());if(d.school&&!school)setSchool(d.school);const list=(d.exams||[]).filter(x=>x&&x.id&&Array.isArray(x.key)&&Array.isArray(x.st));if(!list.length)throw 0;
     exams=exams.filter(e=>!e.sample);list.forEach(x=>{const i=exams.findIndex(e=>e.id===x.id);if(i>=0)exams[i]=x;else exams.push(x)});flush();renderHome();$('#homeMsg').textContent=`Restauré ${list.length} ${list.length==1?'examen':'exámenes'}.`}
   catch(err){$('#homeMsg').textContent='Ese archivo no es un respaldo válido.'}});
 let installEv=null;
@@ -770,6 +777,7 @@ exams.forEach(e=>{e.st=e.st.filter(x=>!(HDR.test(x.name)&&!x.a.some(Boolean)));f
 try{const id=localStorage.getItem('calif-cur');cur=exams.findIndex(e=>e.id===id)}catch(err){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+setSchool(school);
 view();
 }
 </script>
