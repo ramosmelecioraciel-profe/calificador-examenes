@@ -125,6 +125,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .settings .wide{grid-column:1/-1}
 @media(max-width:640px){.hoja{grid-template-columns:minmax(0,1fr)}.stat b{font-size:20px}table{font-size:13px}th,td{padding:6px 4px}}
+.alt{background:var(--bg);color:var(--drop);border:2px solid var(--drop);min-height:52px;font-size:17px;margin-top:10px;text-decoration:none}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .pp{width:215.9mm;height:279.4mm;break-after:page;page-break-after:always}#printArea svg{width:100%;height:100%;display:block}@page{size:letter;margin:0}body{background:#fff}}
 @media(prefers-reduced-motion:no-preference){.bub{transition:background .12s,transform .12s}.bub:active{transform:scale(.9)}}
 </style>
 </head>
@@ -156,6 +159,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  <div class="sample" id="sampleNote" hidden>Este es un examen de ejemplo para que veas cómo funciona. Puedes borrarlo en Ajustes.</div>
  <div class="ehead"><h2 id="exTitle"></h2><p class="note" id="exSub"></p></div>
  <label class="big" for="camIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>Calificar con cámara</label>
+ <a class="big alt" href="#hojas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H3v-8h18v8h-3M7 14h10v7H7z"/></svg>Imprimir hojas de respuestas</a>
  <div class="stats" id="stats"></div>
  <div class="tiles" id="tiles"></div>
 </section>
@@ -204,7 +208,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
    <label class="opt"><input type="radio" name="mode" value="names" checked><span>Una hoja por alumno, con nombre y número de lista impresos (<b id="nStu"></b>)</span></label>
    <label class="opt"><input type="radio" name="mode" value="blank"><span>Hojas en blanco</span></label>
    <label class="f" style="max-width:160px">Copias en blanco<input id="copies" type="number" min="1" max="200" value="30"></label>
-   <div class="row" style="margin-top:16px"><button class="pri" id="pdfBtn">Descargar PDF</button></div>
+   <div class="row" style="margin-top:16px"><button class="pri" id="printBtn">Imprimir</button><button id="pdfBtn">Descargar PDF</button><button id="pngBtn">Descargar imagen</button></div>
+   <p class="note">La imagen (PNG) es la hoja en blanco, lista para pegarla en tu examen de Word o Google Docs.</p>
    <p class="msg" id="pdfMsg"></p>
   </div>
   <div class="paper" id="paper"></div>
@@ -224,6 +229,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </section>
 
 </main>
+<div id="printArea"></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -559,6 +565,21 @@ function renderHoja(){
   const named=document.querySelector('input[name=mode]:checked').value=='names'&&e.st.length;
   $('#paper').innerHTML=toSVG(named?sheet(e,e.st[0].name,1):sheet(e));
 }
+function pageList(){const e=ex(),named=document.querySelector('input[name=mode]:checked').value=='names';
+  if(named&&!e.st.length)return null;
+  return named?e.st.map((s,i)=>sheet(e,s.name,i+1)):Array.from({length:Math.max(1,Math.min(200,+$('#copies').value||1))},()=>sheet(e))}
+function printSheets(){const m=$('#pdfMsg'),pages=pageList();if(!pages){m.textContent='No hay alumnos en la lista. Elige hojas en blanco o agrega alumnos.';return}
+  $('#printArea').innerHTML=pages.map(p=>`<div class="pp">${toSVG(p)}</div>`).join('');
+  m.textContent='';setTimeout(()=>{try{window.print()}catch(err){m.textContent='Este navegador no permite imprimir desde aquí. Usa Descargar PDF.'}},50)}
+async function makePNG(){const e=ex(),m=$('#pdfMsg');m.textContent='Preparando imagen…';
+  const svg=toSVG(sheet(e)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="3300" ');
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const c=document.createElement('canvas');c.width=2550;c.height=3300;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    await save(`Hoja de respuestas - ${e.name}${e.group?' '+e.group:''}.png`,blob,m,'Imagen lista (tamaño carta, 300 ppp).')}
+  catch(err){m.textContent='No pude crear la imagen en este navegador. Usa Descargar PDF.'}
+  URL.revokeObjectURL(url)}
 async function makePDF(){
   const e=ex(),m=$('#pdfMsg');
   const named=document.querySelector('input[name=mode]:checked').value=='names';
@@ -569,7 +590,7 @@ async function makePDF(){
   await save(`Hojas - ${e.name}${e.group?' '+e.group:''}.pdf`,doc.output(),m,`PDF listo: ${pages.length} ${pages.length==1?'hoja':'hojas'}.`);
 }
 async function save(filename,data,m,ok){
-  const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/json'});
+  const blob=data instanceof Blob&&data.type?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':filename.endsWith('.png')?'image/png':filename.endsWith('.pdf')?'application/pdf':'application/json'});
   const file=new File([blob],filename,{type:blob.type});
   if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:filename});m.textContent=ok;return}catch(err){if(err&&err.name=='AbortError'){m.textContent='Cancelado.';return}}}
@@ -661,7 +682,7 @@ $('#pasteBtn').addEventListener('click',()=>{const n=addNames($('#paste').value.
 $('#xlsIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importFile(f)});
 $('#camIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)scan(f)});
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',renderHoja));
-$('#pdfBtn').addEventListener('click',makePDF);
+$('#pdfBtn').addEventListener('click',makePDF);$('#printBtn').addEventListener('click',printSheets);$('#pngBtn').addEventListener('click',makePNG);window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 $('#copyRes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tableText('\t'));$('#resMsg').textContent='Tabla copiada. Pégala en Excel o Google Sheets.'}catch(err){$('#resMsg').textContent='No se pudo copiar en este navegador.'}});
 $('#csvRes').addEventListener('click',()=>{const e=ex();save(`Calificaciones - ${e.name}${e.group?' '+e.group:''}.csv`,'﻿'+tableText(','),$('#resMsg'),'Archivo listo.')});
 $('#bkOut').addEventListener('click',()=>save(`Respaldo calificador ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,exams:exams.filter(e=>!e.sample)}),$('#homeMsg'),'Respaldo listo.'));
