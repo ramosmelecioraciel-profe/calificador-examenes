@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calificador de exámenes</title>
 <meta name="description" content="Califica exámenes de opción múltiple con la cámara del teléfono y genera las hojas de respuestas.">
 <meta name="theme-color" content="#d4432a">
@@ -15,62 +15,70 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday tool for a teacher, clear and quick
-   IDEA the printed bubble answer form, with its red dropout ink and black pencil marks
-   PICTURE the live bubble grid of the selected student, with the grade drawn large beside it
-   COLOUR white paper, graphite ink, dropout red for bubbles and errors, a salmon form band
-   TYPE Archivo 800 for titles and the grade, Archivo for text
-   LAYOUT salmon header band with exam settings and group figures; tabs; capture = student list left, sheet right; phone stacks */
+/* VOICE everyday phone tool for teachers: quick, calm, sure
+   IDEA the printed bubble answer form: red dropout ink, black pencil marks, numbered rows
+   PICTURE the exam screen with one big red scan button over a grid of task tiles; the live bubble grid when reviewing
+   COLOUR white paper, graphite ink, dropout red app bar and actions, salmon tint for panels
+   TYPE Archivo 800 for titles and grades, Archivo for text
+   LAYOUT app bar, one column up to 960px; tiles 2 across on phone, 3-4 on desktop */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141010);--ink:light-dark(#1c1a19,#f2ece9);--mute:light-dark(#6b6360,#a89e9a);--drop:light-dark(#d4432a,#ff7a5c);--band:light-dark(#ffe1d6,#3a1d16);--panel:light-dark(#fff6f2,#1f1714);--line:light-dark(#efcfc4,#4a2c24);--ok:light-dark(#1f7a4d,#5fd39a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(30px,4vw,44px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
 h2{font-size:24px;margin-bottom:12px}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-header.band{background:var(--band);padding-bottom:0}
-.wrap{max-width:1240px;margin:0 auto}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
-.exsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+.bar{position:sticky;top:0;z-index:5;background:#d4432a;color:#fff;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));min-height:60px}
+.bar h1{font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{background:transparent;border:0;color:#fff;min-width:44px;padding:6px}
+.bar svg{width:26px;height:26px;display:block}
+.logo{display:flex;align-items:center;gap:10px}
+main{max-width:960px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) 90px}
 input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--drop);outline-offset:2px}
-button{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
-button.pri{background:var(--ink);color:var(--bg)}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input[type=radio]{width:20px;height:20px;min-height:0}
+:focus-visible{outline:3px solid var(--drop);outline-offset:2px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink)}
+button.pri,.btn.pri{background:var(--ink);color:var(--bg)}
 button.warn{border-color:var(--drop);color:var(--drop)}
-button:hover{filter:brightness(.95)}
-.settings{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) repeat(4,minmax(0,.9fr));gap:12px;margin-top:20px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:20px 0 0}
-.fig1{background:var(--bg);border-radius:10px;padding:10px 14px}
-.fig1 b{display:block;font-size:28px;font-weight:800;line-height:1.1;white-space:nowrap}
-.fig1 span{font-size:13px;color:var(--mute)}
-nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
-nav a{flex:none;padding:12px 16px;border-radius:10px 10px 0 0;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
-nav a.on{background:var(--bg)}
-.note{font-size:14px;color:var(--mute);margin:8px 0 0}
-.sample{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--panel);border:1.5px dashed var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:14px}
-.cap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
-.list{display:flex;flex-direction:column;gap:4px;max-height:640px;overflow:auto;padding:2px}
-.stu{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border:1.5px solid transparent;background:var(--panel);font-weight:400}
-.stu.on{border-color:var(--ink);font-weight:600}
-.stu i{font-style:normal;font-weight:800;white-space:nowrap}
-.stu i.x{color:var(--drop)}
-.add{display:flex;gap:6px;margin-top:10px}
-.add input{flex:1}
-details{margin-top:10px;font-size:14px}
-details textarea{width:100%;min-height:120px;margin:8px 0}
-.sheet{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:clamp(14px,2.4vw,26px)}
-.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;border-bottom:1.5px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+.big{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;border-radius:14px;background:var(--drop);color:#fff;font-weight:800;font-size:19px;cursor:pointer;border:0}
+.big svg{width:28px;height:28px}
+label.f{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.msg{font-size:14px;min-height:1.4em;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+/* inicio */
+.cards{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);font-weight:400}
+.card b{font-size:18px;font-weight:800}
+.card span{font-size:14px;color:var(--mute)}
+.card i{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;font-size:26px;text-align:right;line-height:1}
+.card i small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));min-height:56px;border-radius:28px;padding:0 22px;background:var(--drop);color:#fff;border:0;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:4}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.sample{background:var(--panel);border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+/* examen */
+.ehead{margin-bottom:14px}
+.ehead h2{font-size:clamp(26px,5vw,36px);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--panel);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:112px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;color:var(--ink)}
+.tile:hover{border-color:var(--drop)}
+.tile svg{width:28px;height:28px;color:var(--drop)}
+.tile b{font-size:16px}
+.tile span{font-size:13px;color:var(--mute);margin-top:auto}
+/* hoja / burbujas */
+.sheet{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px)}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;border-bottom:1.5px solid var(--line);padding-bottom:12px;margin-bottom:14px}
 .grade{text-align:right}
-.grade b{display:block;font-size:clamp(44px,7vw,72px);font-weight:800;line-height:.95;letter-spacing:-.03em}
+.grade b{display:block;font-size:clamp(44px,9vw,68px);font-weight:800;line-height:.95;letter-spacing:-.03em}
 .grade b.x{color:var(--drop)}
 .grade span{font-size:14px;color:var(--mute);white-space:nowrap}
-.fast{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.fast input{flex:1 1 220px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
-.grid{columns:auto 240px;column-gap:28px}
+.fast{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:8px}
+.grid{columns:auto 230px;column-gap:26px}
 .q{display:flex;align-items:center;gap:6px;break-inside:avoid;padding:3px 0}
 .qn{width:2.2em;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
 .q.ok .qn{color:var(--ok)}
@@ -79,10 +87,24 @@ details textarea{width:100%;min-height:120px;margin:8px 0}
 .bub.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .bub.bad{background:var(--drop);border-color:var(--drop);color:#fff}
 .bub.key{outline:2px dashed var(--ok);outline-offset:2px}
-.namein{font-size:22px;font-weight:800;width:100%;border-color:transparent;background:transparent;padding-left:0}
-.namein:hover,.namein:focus{border-color:var(--line);padding-left:10px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+.pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;margin-bottom:12px}
+.pick button{padding:0}
+.namein{font-size:22px;font-weight:800;border-color:transparent;background:transparent;padding-left:0}
+.namein:focus{border-color:var(--line);padding-left:10px}
+.scan{margin-bottom:16px}
+.scan canvas{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#000;margin-top:12px}
+.scan ul{margin:8px 0 0;padding-left:20px;color:var(--drop);font-size:14px}
+/* listas y tablas */
+.slist{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.sitem{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 6px 6px 10px;background:var(--panel);border-radius:10px}
+.sitem .n{color:var(--mute);font-variant-numeric:tabular-nums}
+.sitem i{font-style:normal;font-weight:800;white-space:nowrap}
+.sitem i.x{color:var(--drop)}
+.sitem button{min-height:40px;padding:4px 10px;font-size:14px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.import{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+details{margin-top:12px;font-size:15px}
+details textarea{min-height:120px;margin:8px 0}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
@@ -90,122 +112,126 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel);white-space:nowrap}
 .pill.x{color:var(--drop)}
-.item{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
-.bar{height:16px;background:var(--panel);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ink)}
-.bar i.x{background:var(--drop)}
+.item{display:grid;grid-template-columns:2.8em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.bar2{height:16px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--ink)}
+.bar2 i.x{background:var(--drop)}
 .item small{grid-column:2/4;color:var(--mute);margin-top:-2px}
-.hoja{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px;align-items:start}
-.paper{background:#fff;border-radius:6px;box-shadow:0 1px 0 var(--line),0 6px 24px rgba(0,0,0,.12);aspect-ratio:215.9/279.4;max-width:620px}
+.hoja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.paper{background:#fff;border-radius:6px;box-shadow:0 1px 0 var(--line),0 6px 24px rgba(0,0,0,.12);aspect-ratio:215.9/279.4}
 .paper svg{width:100%;height:100%;display:block}
 .opt{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
-.opt input{min-height:auto;margin-top:5px;width:20px;height:20px}
-.btnlike{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);font-weight:600;cursor:pointer}
-.cambtn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:10px;background:var(--drop);color:#fff;font-weight:800;font-size:17px;cursor:pointer;padding:8px 14px}
-.cambtn:hover{filter:brightness(.95)}
-.scan{margin-bottom:20px}
-.scan canvas{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#000;margin-top:12px}
-.scan ul{margin:8px 0 0;padding-left:20px;color:var(--drop);font-size:14px}
-.msg{font-size:14px;min-height:1.5em;margin-top:8px}
-.save{font-size:13px;color:var(--mute)}
-[hidden]{display:none!important}
-@media(max-width:900px){.settings{grid-template-columns:repeat(3,minmax(0,1fr))}.res,.hoja{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig1 b{font-size:22px}.cap{grid-template-columns:minmax(0,1fr)}.list{max-height:200px}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.settings label:first-child{grid-column:1/-1}.shead{position:sticky;top:0;background:var(--panel);z-index:2}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+.opt input{margin-top:3px;flex:none}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.settings .wide{grid-column:1/-1}
+@media(max-width:640px){.hoja{grid-template-columns:minmax(0,1fr)}.stat b{font-size:20px}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:no-preference){.bub{transition:background .12s,transform .12s}.bub:active{transform:scale(.9)}}
 </style>
 </head>
 <body>
-<header class="band">
- <div class="wrap">
-  <div class="top">
-   <h1>Calificador de exámenes</h1>
-   <div class="exsel">
-    <select id="exSel" aria-label="Examen"></select>
-    <button id="newEx">Nuevo examen</button>
-    <button id="delEx" class="warn">Eliminar</button>
-    <button id="bkOut">Respaldo</button>
-    <label class="btnlike" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden>
-    <span class="save" id="saveSt"></span>
-   </div>
-  </div>
-  <div class="settings">
-   <label class="f">Nombre del examen<input id="fName"></label>
-   <label class="f">Grupo<input id="fGroup"></label>
-   <label class="f">Preguntas<input id="fN" type="number" min="1" max="100" inputmode="numeric"></label>
-   <label class="f">Opciones<select id="fOpts"><option value="4">A a D</option><option value="5">A a E</option></select></label>
-   <label class="f">Escala<select id="fScale"><option value="10">0 a 10</option><option value="100">0 a 100</option></select></label>
-   <label class="f">Mínimo aprobatorio<input id="fPass" type="number" min="0" step="0.5" inputmode="decimal"></label>
-  </div>
-  <div class="figs" id="figs"></div>
-  <nav id="tabs"><a href="#captura">Captura de respuestas</a><a href="#clave">Clave</a><a href="#resultados">Resultados</a><a href="#hoja">Hojas de respuestas</a></nav>
- </div>
+<header class="bar">
+ <button id="back" aria-label="Regresar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="logo" id="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" fill="#fff"/><circle cx="10" cy="11" r="3" fill="#1c1a19"/><circle cx="17" cy="11" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="24" cy="11" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="10" cy="21" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="17" cy="21" r="3" fill="none" stroke="#d4432a" stroke-width="1.6"/><circle cx="24" cy="21" r="3" fill="#1c1a19"/></svg></div>
+ <h1 id="title">Calificador</h1>
 </header>
-<main class="band"><div class="wrap">
- <div class="sample" id="sampleNote" hidden><span>Estos son datos de ejemplo para que veas cómo funciona.</span><button id="startBlank">Empezar un examen en blanco</button></div>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="xlsIn" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+<input type="file" id="bkIn" accept=".json,application/json" hidden>
+<main>
 
- <section id="v-captura">
-  <div class="cap">
-   <aside>
-    <label class="cambtn" for="camIn">Calificar con cámara</label><input type="file" id="camIn" accept="image/*" capture="environment" hidden>
-    <p class="note" style="margin:6px 0 18px">Foto de frente, con buena luz y las cuatro esquinas negras dentro.</p>
-    <h2>Alumnos</h2>
-    <div class="list" id="stuList"></div>
-    <form class="add" id="addStu"><input id="newStu" placeholder="Nombre del alumno" aria-label="Nombre del alumno"><button class="pri">Agregar</button></form>
-    <details><summary>Pegar una lista de nombres</summary><textarea id="paste" placeholder="Un nombre por renglón"></textarea><button id="pasteBtn">Agregar todos</button></details>
-   </aside>
-   <div><div class="sheet scan" id="scan" hidden></div><div class="sheet" id="capSheet"></div></div>
+<section id="v-inicio">
+ <h2>Mis exámenes</h2>
+ <div class="cards" id="exCards"></div>
+ <div class="tools">
+  <button id="instBtn" hidden>Instalar en este equipo</button>
+  <button id="bkOut">Guardar respaldo</button>
+  <label class="btn" for="bkIn">Restaurar respaldo</label>
+ </div>
+ <p class="note">Tus exámenes se guardan solo en este equipo. Usa el respaldo para pasarlos a otro teléfono o computadora.</p>
+ <p class="msg" id="homeMsg"></p>
+ <button class="fab" id="newEx">+ Nuevo examen</button>
+</section>
+
+<section id="v-examen" hidden>
+ <div class="sample" id="sampleNote" hidden>Este es un examen de ejemplo para que veas cómo funciona. Puedes borrarlo en Ajustes.</div>
+ <div class="ehead"><h2 id="exTitle"></h2><p class="note" id="exSub"></p></div>
+ <label class="big" for="camIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>Calificar con cámara</label>
+ <div class="stats" id="stats"></div>
+ <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="v-clave" hidden>
+ <div class="sheet">
+  <div class="shead"><div><p class="note" style="margin:0">Toca la respuesta correcta de cada pregunta, o escríbelas seguidas. Usa guion para saltar una. Las preguntas sin clave no cuentan.</p>
+   <input class="fast" id="keyFast" aria-label="Escribir la clave" placeholder="ABCDA…" autocomplete="off"></div>
+   <div class="grade"><b id="keyCount"></b><span>con clave</span></div></div>
+  <div class="grid" id="keyGrid"></div>
+ </div>
+</section>
+
+<section id="v-revisar" hidden>
+ <div class="sheet scan" id="scan" hidden></div>
+ <div class="pick"><button id="prevS" aria-label="Alumno anterior">‹</button><select id="stuSel" aria-label="Alumno"></select><button id="nextS" aria-label="Siguiente alumno">›</button></div>
+ <div class="sheet" id="capSheet"></div>
+</section>
+
+<section id="v-alumnos" hidden>
+ <div class="import">
+  <label class="big" for="xlsIn" style="font-size:17px;min-height:56px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 12l6 6M15 12l-6 6"/></svg>Subir lista de Excel</label>
+ </div>
+ <p class="note">Archivo .xlsx o .csv. Uso la columna de nombres (o las de nombre y apellidos) y salto los nombres que ya están.</p>
+ <p class="msg" id="impMsg"></p>
+ <div class="slist" id="stuList"></div>
+ <form class="add" id="addStu"><input id="newStu" placeholder="Agregar un alumno" aria-label="Nombre del alumno"><button class="pri">Agregar</button></form>
+ <details><summary>Pegar varios nombres</summary><textarea id="paste" placeholder="Un nombre por renglón"></textarea><button id="pasteBtn">Agregar todos</button></details>
+</section>
+
+<section id="v-resultados" hidden>
+ <div class="scroll"><table id="resTable"></table></div>
+ <div class="row" style="margin-top:14px"><button id="copyRes">Copiar tabla</button><button id="csvRes">Descargar CSV para Excel</button></div>
+ <p class="msg" id="resMsg"></p>
+</section>
+
+<section id="v-analisis" hidden>
+ <p class="note" style="margin:0 0 12px">Porcentaje del grupo que acertó cada pregunta. En rojo, las que acertó menos de la mitad: conviene revisarlas.</p>
+ <div id="items"></div>
+</section>
+
+<section id="v-hojas" hidden>
+ <div class="hoja">
+  <div>
+   <p class="note" style="margin-top:0">Tamaño carta, en PDF. Las marcas negras de las esquinas permiten calificarlas con la cámara; la app reconoce el número de lista.</p>
+   <label class="opt"><input type="radio" name="mode" value="names" checked><span>Una hoja por alumno, con nombre y número de lista impresos (<b id="nStu"></b>)</span></label>
+   <label class="opt"><input type="radio" name="mode" value="blank"><span>Hojas en blanco</span></label>
+   <label class="f" style="max-width:160px">Copias en blanco<input id="copies" type="number" min="1" max="200" value="30"></label>
+   <div class="row" style="margin-top:16px"><button class="pri" id="pdfBtn">Descargar PDF</button></div>
+   <p class="msg" id="pdfMsg"></p>
   </div>
- </section>
+  <div class="paper" id="paper"></div>
+ </div>
+</section>
 
- <section id="v-clave" hidden>
-  <div class="sheet">
-   <div class="shead"><div><h2>Clave de respuestas</h2><p class="note">Toca la respuesta correcta de cada pregunta. Las preguntas sin clave no cuentan para la calificación.</p>
-    <div class="fast"><input id="keyFast" aria-label="Escribir la clave" placeholder="Escribe la clave: ABCDA…"><span class="note">Usa guion para saltar una pregunta.</span></div></div>
-    <div class="grade"><b id="keyCount"></b><span>preguntas con clave</span></div></div>
-   <div class="grid" id="keyGrid"></div>
-  </div>
- </section>
+<section id="v-ajustes" hidden>
+ <div class="settings">
+  <label class="f wide">Nombre del examen<input id="fName"></label>
+  <label class="f">Grupo<input id="fGroup"></label>
+  <label class="f">Preguntas<input id="fN" type="number" min="1" max="100" inputmode="numeric"></label>
+  <label class="f">Opciones<select id="fOpts"><option value="4">A a D</option><option value="5">A a E</option></select></label>
+  <label class="f">Escala<select id="fScale"><option value="10">0 a 10</option><option value="100">0 a 100</option></select></label>
+  <label class="f">Mínimo aprobatorio<input id="fPass" type="number" min="0" step="0.5" inputmode="decimal"></label>
+ </div>
+ <div class="row" style="margin-top:28px"><button id="dupEx">Duplicar para otro grupo</button><button class="warn" id="delEx">Eliminar examen</button></div>
+</section>
 
- <section id="v-resultados" hidden>
-  <div class="res">
-   <div>
-    <h2>Calificaciones del grupo</h2>
-    <div class="scroll"><table id="resTable"></table></div>
-    <div class="row" style="margin-top:14px"><button id="copyRes">Copiar tabla</button><button id="csvRes">Descargar CSV</button></div>
-    <p class="msg" id="resMsg"></p>
-   </div>
-   <div>
-    <h2>Análisis por pregunta</h2>
-    <p class="note" style="margin:-6px 0 10px">Porcentaje del grupo que acertó. En rojo, las que menos de la mitad acertó: conviene revisarlas.</p>
-    <div id="items"></div>
-   </div>
-  </div>
- </section>
-
- <section id="v-hoja" hidden>
-  <div class="hoja">
-   <div>
-    <h2>Hojas de respuestas</h2>
-    <p class="note" style="margin-top:-4px">Tamaño carta, en PDF, listas para imprimir. Las marcas negras de las esquinas permiten calificarlas con la cámara del teléfono: la app reconoce el número de lista y las respuestas.</p>
-    <label class="opt"><input type="radio" name="mode" value="names" checked><span>Una hoja por alumno, con su nombre y número de lista ya impresos (<b id="nStu"></b>)</span></label>
-    <label class="opt"><input type="radio" name="mode" value="blank"><span>Hojas en blanco</span></label>
-    <label class="f" style="max-width:160px">Copias en blanco<input id="copies" type="number" min="1" max="200" value="30"></label>
-    <div class="row" style="margin-top:16px"><button class="pri" id="pdfBtn">Descargar PDF</button></div>
-    <p class="msg" id="pdfMsg"></p>
-   </div>
-   <div class="paper" id="paper"></div>
-  </div>
- </section>
-</div></main>
-
+</main>
 <script>
 {
 const $=s=>document.querySelector(s);
 const L='ABCDE';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let exams=[],cur=0,sel=0,db=null,uid=null,dl=null,loaded=false,useLocal=false;
+const KEY='calif-examenes-v1';
+let exams=[],cur=-1,sel=0;
 
 function sample(){
   let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
@@ -224,47 +250,48 @@ function fit(e){
 function score(e,s){let c=0,k=0;for(let i=0;i<e.n;i++)if(e.key[i]){k++;if(s.a[i]===e.key[i])c++}return {c,k,g:k?c/k*e.scale:0}}
 const fmt=(e,g)=>e.scale==100?String(Math.round(g)):(Math.round(g*10)/10).toFixed(1);
 const passes=(e,g)=>Math.round(g*10)/10>=e.pass;
+const done=s=>s.a.some(Boolean);
 const toStr=a=>a.map(v=>v||'-').join('').replace(/-+$/,'');
 function parse(str,e){const out=[];for(const ch of str.toUpperCase()){if(L.slice(0,e.opts).includes(ch))out.push(ch);else if('-_. '.includes(ch))out.push('')}return out}
+function stats(e){const d=e.st.filter(done),g=d.map(s=>score(e,s).g);return {g,n:d.length,avg:g.length?g.reduce((a,b)=>a+b,0)/g.length:0,ok:g.filter(x=>passes(e,x)).length}}
 
-/* ---------- saving ---------- */
-let tmr=null,busy=false,again=false;
-function touch(){const e=ex();if(e.sample)delete e.sample;$('#sampleNote').hidden=true;clearTimeout(tmr);tmr=setTimeout(flush,700);$('#saveSt').textContent='Guardando…'}
-async function flush(){
-  if(useLocal||!db){try{localStorage.setItem('calif-examenes-v1',JSON.stringify(exams.filter(e=>!e.sample)))}catch(err){}$('#saveSt').textContent='Guardado en este dispositivo';return}
-  if(!loaded){$('#saveSt').textContent='Esperando conexión…';tmr=setTimeout(flush,1500);return}
-  if(busy){again=true;return}
-  busy=true;const e=ex();
-  try{await db.collection('data/users/'+uid).doc(e.id).set(JSON.parse(JSON.stringify(e)));$('#saveSt').textContent='Guardado'}
-  catch(err){$('#saveSt').textContent='No se pudo guardar'}
-  busy=false;if(again){again=false;flush()}
+/* ---------- guardar ---------- */
+let tmr=null;
+function touch(){const e=ex();if(e&&e.sample){delete e.sample;$('#sampleNote').hidden=true}clearTimeout(tmr);tmr=setTimeout(flush,400)}
+function flush(){try{localStorage.setItem(KEY,JSON.stringify(exams.filter(e=>!e.sample)));localStorage.setItem('calif-cur',ex()?ex().id:'')}catch(err){}}
+
+/* ---------- inicio ---------- */
+function renderHome(){
+  $('#exCards').innerHTML=exams.length?exams.map((e,i)=>{const s=stats(e);return `<button class="card" data-ex="${i}"><b>${esc(e.name)}</b><i>${s.n?fmt(e,s.avg):'—'}<small>promedio</small></i><span>${e.group?esc(e.group)+' · ':''}${e.st.length} ${e.st.length==1?'alumno':'alumnos'} · ${s.n} calificados · ${new Date(e.created||Date.now()).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</span></button>`}).join(''):'<p class="note">Aún no tienes exámenes. Crea el primero con el botón de abajo.</p>';
 }
 
-/* ---------- header ---------- */
-function renderHead(){
-  const e=ex();
-  $('#exSel').innerHTML=exams.map((x,i)=>`<option value="${i}" ${i==cur?'selected':''}>${esc(x.name)}${x.group?' · '+esc(x.group):''}</option>`).join('');
-  $('#fName').value=e.name;$('#fGroup').value=e.group;$('#fN').value=e.n;$('#fOpts').value=e.opts;$('#fScale').value=e.scale;$('#fPass').value=e.pass;
+/* ---------- examen ---------- */
+const IC={
+  key:'<path d="M14 10a4 4 0 1 1-1.2-2.8L21 7v3h-2v2h-2v2h-3"/>',
+  rev:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="9" cy="8" r="1.5" fill="currentColor"/><circle cx="9" cy="13" r="1.5"/><circle cx="15" cy="13" r="1.5" fill="currentColor"/><circle cx="15" cy="8" r="1.5"/><path d="M8 18h8"/>',
+  res:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  ana:'<path d="M4 6h10M4 12h16M4 18h7"/>',
+  stu:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"/>',
+  pdf:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+function renderExam(){
+  const e=ex(),s=stats(e),k=e.key.filter(Boolean).length;
+  $('#exTitle').textContent=e.name;
+  $('#exSub').textContent=`${e.group?e.group+' · ':''}${e.n} preguntas, opciones A a ${L[e.opts-1]} · escala 0 a ${e.scale}`;
   $('#sampleNote').hidden=!e.sample;
-  renderFigs();
-}
-function stats(e){
-  const g=e.st.map(s=>score(e,s).g),k=e.key.filter(Boolean).length;
-  const avg=g.length?g.reduce((a,b)=>a+b,0)/g.length:0;
-  return {g,k,avg,ok:g.filter(x=>passes(e,x)).length,max:g.length?Math.max(...g):0,min:g.length?Math.min(...g):0};
-}
-function renderFigs(){
-  const e=ex(),s=stats(e);
-  const f=[[s.g.length?fmt(e,s.avg):'—','Promedio del grupo'],[`${s.ok} de ${e.st.length}`,'Aprobados'],[s.g.length?fmt(e,s.max)+' / '+fmt(e,s.min):'—','Más alta / más baja'],[`${s.k} de ${e.n}`,'Preguntas con clave']];
-  $('#figs').innerHTML=f.map(x=>`<div class="fig1"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('#stats').innerHTML=[[s.n?fmt(e,s.avg):'—','Promedio'],[`${s.ok}/${s.n}`,'Aprobados'],[`${s.n}/${e.st.length}`,'Calificados']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const t=[['clave','key','Clave',k==e.n?'Completa':`${k} de ${e.n}`],['revisar','rev','Revisar hojas','Corregir o capturar a mano'],['resultados','res','Resultados',`${s.n} calificados`],['analisis','ana','Análisis por pregunta','Qué falló el grupo'],['alumnos','stu','Alumnos',`${e.st.length} en la lista`],['hojas','pdf','Hojas de respuestas','PDF para imprimir'],['ajustes','set','Ajustes','Preguntas, escala, grupo']];
+  $('#tiles').innerHTML=t.map(x=>`<a class="tile" href="#${x[0]}">${ico(x[1])}<b>${x[2]}</b><span>${esc(x[3])}</span></a>`).join('');
 }
 
-/* ---------- bubble grid ---------- */
+/* ---------- burbujas ---------- */
 function gridHTML(e,ans,mode){
   let h='';
   for(let i=0;i<e.n;i++){
     const k=e.key[i],a=ans[i];
-    const st=mode=='stu'&&k&&a?(a===k?'ok':'x'):mode=='stu'&&k&&!a?'x':'';
+    const st=mode=='stu'&&k?(a===k?'ok':'x'):'';
     h+=`<div class="q ${st}"><span class="qn">${i+1}</span>`;
     for(let j=0;j<e.opts;j++){
       const l=L[j];let c='bub';
@@ -276,49 +303,119 @@ function gridHTML(e,ans,mode){
   }
   return h;
 }
+function renderKey(){const e=ex();$('#keyGrid').innerHTML=gridHTML(e,e.key,'key');$('#keyCount').textContent=e.key.filter(Boolean).length;if(document.activeElement!==$('#keyFast'))$('#keyFast').value=toStr(e.key)}
 
-/* ---------- captura ---------- */
-function renderList(){
+/* ---------- revisar ---------- */
+function renderRev(){
   const e=ex();
-  $('#stuList').innerHTML=e.st.length?e.st.map((s,i)=>{const r=score(e,s);const any=s.a.some(Boolean);return `<button class="stu ${i==sel?'on':''}" data-s="${i}"><span>${i+1}. ${esc(s.name)}</span><i class="${any&&!passes(e,r.g)?'x':''}">${any?fmt(e,r.g):'—'}</i></button>`}).join(''):'<p class="note">Aún no hay alumnos. Agrégalos abajo o pega tu lista.</p>';
-}
-function renderCap(){
-  const e=ex();renderList();
-  if(!e.st.length){$('#capSheet').innerHTML='<h2>Sin alumnos</h2><p class="note">Agrega al menos un alumno para capturar sus respuestas.</p>';return}
+  $('#stuSel').innerHTML=e.st.map((s,i)=>`<option value="${i}" ${i==sel?'selected':''}>${i+1}. ${esc(s.name)}${done(s)?' · '+fmt(e,score(e,s).g):''}</option>`).join('');
+  $('.pick').hidden=!e.st.length;
+  if(!e.st.length){$('#capSheet').innerHTML='<h2>Sin alumnos</h2><p class="note">Agrega tu lista en <a href="#alumnos">Alumnos</a> o califica una hoja con la cámara.</p>';return}
   if(sel>=e.st.length)sel=e.st.length-1;
-  const s=e.st[sel],r=score(e,s);
+  const s=e.st[sel];
   $('#capSheet').innerHTML=`<div class="shead"><div>
    <input class="namein" id="stuName" value="${esc(s.name)}" aria-label="Nombre del alumno">
-   <div class="fast"><input id="stuFast" value="${esc(toStr(s.a))}" aria-label="Escribir respuestas" placeholder="Escribe sus respuestas: ABCDA…" autocomplete="off"></div>
-   <p class="note">Escribe las letras seguidas (guion = sin respuesta) y pulsa Enter para pasar al siguiente alumno. También puedes tocar los círculos.</p>
-   <div class="row" style="margin-top:8px"><button id="clrStu">Borrar respuestas</button><button class="warn" id="delStu">Quitar alumno</button></div>
+   <input class="fast" id="stuFast" value="${esc(toStr(s.a))}" aria-label="Escribir respuestas" placeholder="Escribe sus respuestas: ABCDA…" autocomplete="off">
+   <p class="note">Escribe las letras seguidas o toca los círculos. Enter pasa al siguiente alumno.</p>
+   <div class="row" style="margin-top:8px"><button id="clrStu">Borrar respuestas</button></div>
   </div><div class="grade" id="capGrade"></div></div><div class="grid" id="stuGrid"></div>`;
   renderStuGrid();
 }
 function renderStuGrid(){
   const e=ex(),s=e.st[sel];if(!s)return;const r=score(e,s);
-  $('#capGrade').innerHTML=`<b class="${s.a.some(Boolean)&&!passes(e,r.g)?'x':''}">${fmt(e,r.g)}</b><span>${r.c} de ${r.k} aciertos</span>`;
+  $('#capGrade').innerHTML=`<b class="${done(s)&&!passes(e,r.g)?'x':''}">${done(s)?fmt(e,r.g):'—'}</b><span>${r.c} de ${r.k} aciertos</span>`;
   $('#stuGrid').innerHTML=gridHTML(e,s.a,'stu');
+  const o=$('#stuSel').options[sel];if(o)o.textContent=`${sel+1}. ${s.name}${done(s)?' · '+fmt(e,r.g):''}`;
 }
 
-/* ---------- clave ---------- */
-function renderKey(){const e=ex();$('#keyGrid').innerHTML=gridHTML(e,e.key,'key');$('#keyCount').textContent=e.key.filter(Boolean).length;if(document.activeElement!==$('#keyFast'))$('#keyFast').value=toStr(e.key)}
+/* ---------- alumnos ---------- */
+let delArm=-1;
+function renderStu(){
+  const e=ex();
+  $('#stuList').innerHTML=e.st.length?e.st.map((s,i)=>{const r=score(e,s);return `<div class="sitem"><span class="n">${i+1}</span><span>${esc(s.name)}</span><i class="${done(s)&&!passes(e,r.g)?'x':''}">${done(s)?fmt(e,r.g):''}</i><button class="warn" data-del="${i}">${delArm===i?'¿Quitar?':'Quitar'}</button></div>`}).join(''):'<p class="note">La lista está vacía.</p>';
+}
+function addNames(ns){
+  const e=ex(),have=new Set(e.st.map(s=>s.name.toLowerCase()));let n=0;
+  ns.forEach(x=>{const k=x.toLowerCase();if(!have.has(k)){have.add(k);e.st.push({id:uidGen(),name:x,a:Array(e.n).fill('')});n++}});
+  if(n)touch();return n;
+}
+
+/* ---------- Excel ---------- */
+async function unzip(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+  let p=u.length-22;while(p>=0&&dv.getUint32(p,true)!==0x06054b50)p--;if(p<0)throw new Error('zip');
+  const cnt=dv.getUint16(p+10,true),files={};let q=dv.getUint32(p+16,true);
+  for(let i=0;i<cnt;i++){const nl=dv.getUint16(q+28,true),xl=dv.getUint16(q+30,true),cl=dv.getUint16(q+32,true);
+    files[td.decode(u.subarray(q+46,q+46+nl))]={m:dv.getUint16(q+10,true),cs:dv.getUint32(q+20,true),off:dv.getUint32(q+42,true)};q+=46+nl+xl+cl}
+  return {names:Object.keys(files),get:async name=>{const f=files[name];if(!f)return null;
+    const st=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),data=u.slice(st,st+f.cs);
+    if(f.m===0)return td.decode(data);
+    return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}};
+}
+async function readXlsx(buf){
+  const z=await unzip(buf),P=new DOMParser(),X=t=>P.parseFromString(t,'application/xml');
+  const sx=await z.get('xl/sharedStrings.xml');
+  const ss=sx?[...X(sx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  let path='';
+  try{const wb=X(await z.get('xl/workbook.xml')),rid=wb.getElementsByTagName('sheet')[0].getAttribute('r:id');
+    const rel=[...X(await z.get('xl/_rels/workbook.xml.rels')).getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid);
+    const t=rel.getAttribute('Target');path=t.startsWith('/')?t.slice(1):'xl/'+t}catch(err){}
+  if(!z.names.includes(path))path=z.names.filter(n=>/^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
+  if(!path)throw new Error('sheet');
+  const rows=[];
+  for(const row of X(await z.get(path)).getElementsByTagName('row')){const r=[];
+    for(const c of row.getElementsByTagName('c')){const ref=c.getAttribute('r')||'';let col=0;for(const ch of ref.replace(/\d+/g,''))col=col*26+ch.charCodeAt(0)-64;col=col?col-1:r.length;
+      const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
+      r[col]=t==='s'?ss[+(v&&v.textContent)]??'':t==='inlineStr'?[...c.getElementsByTagName('t')].map(x=>x.textContent).join(''):(v?v.textContent:'')}
+    rows.push(r)}
+  return rows;
+}
+function readCSV(text){
+  const lines=text.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return [];
+  const sep=[';','\t',','].sort((a,b)=>lines[0].split(b).length-lines[0].split(a).length)[0];
+  return lines.map(l=>{const out=[];let cell='',qt=false;for(let i=0;i<l.length;i++){const ch=l[i];
+    if(qt){if(ch=='"'&&l[i+1]=='"'){cell+='"';i++}else if(ch=='"')qt=false;else cell+=ch}
+    else if(ch=='"')qt=true;else if(ch==sep){out.push(cell);cell=''}else cell+=ch}out.push(cell);return out});
+}
+function namesFrom(rows){
+  rows=rows.map(r=>Array.from(r||[],v=>String(v??'').trim())).filter(r=>r.some(Boolean));if(!rows.length)return [];
+  const isNum=v=>/^\d+([.,]\d+)?$/.test(v);
+  let hi=rows.slice(0,5).findIndex(r=>r.some(v=>/nombre|apellido|alumno|estudiante/i.test(v)));
+  let cols,body;
+  if(hi>=0){const h=rows[hi];cols=h.map((v,i)=>/nombre|apellido|alumno|estudiante/i.test(v)?i:-1).filter(i=>i>=0);body=rows.slice(hi+1)}
+  else{const w=Math.max(...rows.map(r=>r.length));let best=0,bs=-1;
+    for(let i=0;i<w;i++){const sc=rows.filter(r=>r[i]&&!isNum(r[i])).length;if(sc>bs){bs=sc;best=i}}cols=[best];body=rows}
+  return body.map(r=>cols.map(i=>r[i]||'').filter(Boolean).join(' ').replace(/\s+/g,' ').trim()).filter(x=>x&&!isNum(x));
+}
+async function importFile(f){
+  const m=$('#impMsg');m.textContent='Leyendo la lista…';
+  try{
+    let rows;
+    if(/\.xls$/i.test(f.name))throw new Error('xls');
+    if(/\.(csv|txt)$/i.test(f.name))rows=readCSV(await f.text());else rows=await readXlsx(await f.arrayBuffer());
+    const ns=namesFrom(rows);if(!ns.length){m.textContent='No encontré nombres en el archivo. Revisa que la primera hoja tenga una columna de nombres.';return}
+    const n=addNames(ns);m.textContent=n?`Agregué ${n} ${n==1?'alumno':'alumnos'}${n<ns.length?` (${ns.length-n} ya estaban)`:''}.`:'Todos los nombres ya estaban en la lista.';
+    renderStu();
+  }catch(err){m.textContent=err.message=='xls'?'Ese archivo es del Excel antiguo (.xls). En Excel elige Guardar como > Libro de Excel (.xlsx) y vuelve a subirlo.':'No pude leer el archivo. Usa un .xlsx o .csv.'}
+}
 
 /* ---------- resultados ---------- */
-function rows(e){return e.st.map((s,i)=>{const r=score(e,s);return [i+1,s.name,r.c,r.k,fmt(e,r.g),passes(e,r.g)?'Aprobado':'No aprobado']})}
+function rows(e){return e.st.map((s,i)=>{const r=score(e,s);return [i+1,s.name,r.c,r.k,done(s)?fmt(e,r.g):'',done(s)?(passes(e,r.g)?'Aprobado':'No aprobado'):'Sin calificar']})}
 function renderRes(){
   const e=ex();
-  $('#resTable').innerHTML='<thead><tr><th class="n">No.</th><th>Alumno</th><th class="n">Aciertos</th><th class="n">Calificación</th><th>Estado</th></tr></thead><tbody>'+
-   (e.st.length?rows(e).map(r=>`<tr><td class="n">${r[0]}</td><td>${esc(r[1])}</td><td class="n">${r[2]} / ${r[3]}</td><td class="n"><b>${r[4]}</b></td><td><span class="pill ${r[5]=='Aprobado'?'':'x'}">${r[5]}</span></td></tr>`).join(''):'<tr><td colspan="5" class="note">Sin alumnos todavía.</td></tr>')+'</tbody>';
-  let h='';
+  $('#resTable').innerHTML='<thead><tr><th class="n">No.</th><th>Alumno</th><th class="n">Aciertos</th><th class="n">Calif.</th><th>Estado</th></tr></thead><tbody>'+
+   (e.st.length?rows(e).map(r=>`<tr><td class="n">${r[0]}</td><td>${esc(r[1])}</td><td class="n">${r[4]?r[2]+' / '+r[3]:''}</td><td class="n"><b>${r[4]||'—'}</b></td><td><span class="pill ${r[5]=='No aprobado'?'x':''}">${r[5]}</span></td></tr>`).join(''):'<tr><td colspan="5" class="note">Sin alumnos todavía.</td></tr>')+'</tbody>';
+}
+function renderAna(){
+  const e=ex(),d=e.st.filter(done);let h='';
+  if(!d.length){$('#items').innerHTML='<p class="note">Califica al menos una hoja para ver el análisis.</p>';return}
   for(let i=0;i<e.n;i++){
     const k=e.key[i];
-    if(!k){h+=`<div class="item"><b>P${i+1}</b><span class="note">sin clave</span><span></span></div>`;continue}
-    const ans=e.st.map(s=>s.a[i]).filter(Boolean);
-    const pc=e.st.length?Math.round(e.st.filter(s=>s.a[i]===k).length/e.st.length*100):0;
-    const wrong={};ans.filter(a=>a!==k).forEach(a=>wrong[a]=(wrong[a]||0)+1);
+    if(!k){h+=`<div class="item"><b>P${i+1}</b><span class="note" style="margin:0">sin clave</span><span></span></div>`;continue}
+    const pc=Math.round(d.filter(s=>s.a[i]===k).length/d.length*100);
+    const wrong={};d.map(s=>s.a[i]).filter(a=>a&&a!==k).forEach(a=>wrong[a]=(wrong[a]||0)+1);
     const top=Object.entries(wrong).sort((a,b)=>b[1]-a[1])[0];
-    h+=`<div class="item"><b>P${i+1}</b><div class="bar"><i class="${pc<50?'x':''}" style="width:${pc}%"></i></div><span class="n" style="text-align:right">${pc}%</span><small>Correcta ${k}${top?` · error más común: ${top[0]} (${top[1]})`:''}</small></div>`;
+    h+=`<div class="item"><b>P${i+1}</b><div class="bar2"><i class="${pc<50?'x':''}" style="width:${pc}%"></i></div><span style="text-align:right">${pc}%</span><small>Correcta ${k}${top?` · error más común: ${top[0]} (${top[1]})`:''}</small></div>`;
   }
   $('#items').innerHTML=h;
 }
@@ -456,6 +553,7 @@ function toPDF(doc,p){
     else{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(pt(o.s));doc.setTextColor(0,0,0);doc.text(String(o.v),o.x,o.y,{align:al[o.a||'l']})}
   });
 }
+
 function renderHoja(){
   const e=ex();$('#nStu').textContent=e.st.length==1?'1 hoja':e.st.length+' hojas';
   const named=document.querySelector('input[name=mode]:checked').value=='names'&&e.st.length;
@@ -468,7 +566,7 @@ async function makePDF(){
   const doc=new MiniPDF();
   const pages=named?e.st.map((s,i)=>sheet(e,s.name,i+1)):Array.from({length:Math.max(1,Math.min(200,+$('#copies').value||1))},()=>sheet(e));
   pages.forEach((p,i)=>{if(i)doc.addPage();toPDF(doc,p)});
-  await save(`Hojas - ${e.name}${e.group?' '+e.group:''}.pdf`,doc.output('blob'),m,`PDF listo: ${pages.length} ${pages.length==1?'hoja':'hojas'}.`);
+  await save(`Hojas - ${e.name}${e.group?' '+e.group:''}.pdf`,doc.output(),m,`PDF listo: ${pages.length} ${pages.length==1?'hoja':'hojas'}.`);
 }
 async function save(filename,data,m,ok){
   const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/json'});
@@ -476,63 +574,16 @@ async function save(filename,data,m,ok){
   if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:filename});m.textContent=ok;return}catch(err){if(err&&err.name=='AbortError'){m.textContent='Cancelado.';return}}}
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);m.textContent=ok
+  setTimeout(()=>URL.revokeObjectURL(url),60000);m.textContent=ok;
 }
-
-/* ---------- views ---------- */
-const views=['captura','clave','resultados','hoja'];
-function view(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'captura';views.forEach(x=>$('#v-'+x).hidden=x!=v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v));return v}
-function render(){exams.forEach(fit);if(cur>=exams.length)cur=0;renderHead();renderCap();renderKey();renderRes();renderHoja();view()}
-function refresh(){renderFigs();renderList();renderRes();renderHoja();$('#exSel').options[cur].textContent=ex().name+(ex().group?' · '+ex().group:'')}
-
-/* ---------- events ---------- */
-window.addEventListener('hashchange',view);
-$('#exSel').addEventListener('change',ev=>{cur=+ev.target.value;sel=0;render()});
-$('#newEx').addEventListener('click',()=>{exams.push(blank());cur=exams.length-1;sel=0;render();touch();location.hash='clave';$('#fName').focus();$('#fName').select()});
-$('#startBlank').addEventListener('click',()=>{const i=exams.findIndex(e=>e.sample);if(i>=0)exams.splice(i,1);exams.push(blank());cur=exams.length-1;sel=0;render();touch();location.hash='clave'});
-let delArm=null;
-$('#delEx').addEventListener('click',async ev=>{
-  const b=ev.target;if(delArm!==cur){delArm=cur;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delArm=null;b.textContent='Eliminar'},4000);return}
-  const e=ex();exams.splice(cur,1);delArm=null;b.textContent='Eliminar';
-  if(db&&uid&&!e.sample&&!useLocal){try{await db.collection('data/users/'+uid).doc(e.id).delete()}catch(err){}}
-  if(!exams.length)exams.push(blank());cur=0;sel=0;render();flush();
-});
-[['#fName','name'],['#fGroup','group']].forEach(([id,k])=>$(id).addEventListener('input',ev=>{ex()[k]=ev.target.value;touch();refresh()}));
-$('#fN').addEventListener('change',ev=>{const v=Math.max(1,Math.min(100,Math.round(+ev.target.value)||1));ex().n=v;touch();render()});
-$('#fOpts').addEventListener('change',ev=>{ex().opts=+ev.target.value;touch();render()});
-$('#fScale').addEventListener('change',ev=>{const e=ex(),v=+ev.target.value;if(v!=e.scale){e.pass=Math.round(e.pass*v/e.scale*10)/10;e.scale=v}touch();render()});
-$('#fPass').addEventListener('input',ev=>{ex().pass=+ev.target.value||0;touch();refresh();renderCap()});
-document.addEventListener('click',ev=>{
-  const b=ev.target.closest('.bub');
-  if(b){const e=ex(),q=+b.dataset.q,l=b.dataset.l;
-    if(b.closest('#keyGrid')){e.key[q]=e.key[q]===l?'':l;renderKey()}
-    else{const s=e.st[sel];s.a[q]=s.a[q]===l?'':l;$('#stuFast').value=toStr(s.a);renderStuGrid()}
-    touch();refresh();return}
-  const s=ev.target.closest('.stu');if(s){sel=+s.dataset.s;renderCap();$('#stuFast').focus();return}
-  if(ev.target.id=='clrStu'){const e=ex();e.st[sel].a=Array(e.n).fill('');touch();renderCap();refresh()}
-  if(ev.target.id=='delStu'){const t=ev.target;if(t.dataset.arm){ex().st.splice(sel,1);sel=Math.max(0,sel-1);touch();renderCap();refresh()}else{t.dataset.arm=1;t.textContent='¿Quitar? Toca otra vez'}}
-});
-document.addEventListener('input',ev=>{
-  const e=ex();
-  if(ev.target.id=='stuFast'){const s=e.st[sel],a=parse(ev.target.value,e);s.a=Array.from({length:e.n},(_,i)=>a[i]||'');renderStuGrid();touch();refresh()}
-  if(ev.target.id=='keyFast'){const a=parse(ev.target.value,e);e.key=Array.from({length:e.n},(_,i)=>a[i]||'');renderKey();touch();refresh();renderCap()}
-  if(ev.target.id=='stuName'){e.st[sel].name=ev.target.value;touch();refresh()}
-});
-document.addEventListener('keydown',ev=>{if(ev.target.id=='stuFast'&&ev.key=='Enter'){ev.preventDefault();if(sel<ex().st.length-1){sel++;renderCap();$('#stuFast').focus()}}});
-$('#addStu').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#newStu').value.trim();if(!v)return;const e=ex();e.st.push({id:uidGen(),name:v,a:Array(e.n).fill('')});sel=e.st.length-1;$('#newStu').value='';touch();renderCap();refresh();$('#stuFast').focus()});
-$('#pasteBtn').addEventListener('click',()=>{const e=ex();const ns=$('#paste').value.split(/\n/).map(x=>x.trim()).filter(Boolean);ns.forEach(n=>e.st.push({id:uidGen(),name:n,a:Array(e.n).fill('')}));$('#paste').value='';if(ns.length){touch();renderCap();refresh()}});
-document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',renderHoja));
-$('#pdfBtn').addEventListener('click',makePDF);
-$('#copyRes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tableText('\t'));$('#resMsg').textContent='Tabla copiada. Pégala en Excel o Google Sheets.'}catch(err){$('#resMsg').textContent='No se pudo copiar en esta vista.'}});
-$('#csvRes').addEventListener('click',()=>{const e=ex();save(`Calificaciones - ${e.name}${e.group?' '+e.group:''}.csv`,'﻿'+tableText(','),$('#resMsg'),'CSV descargado.')});
-
 
 /* ---------- cámara ---------- */
 const scanBox=$('#scan');
 function scanMsg(h){scanBox.hidden=false;scanBox.innerHTML=h}
-const scanBtns='<div class="row" style="margin-top:12px"><label class="cambtn" for="camIn">Leer otra hoja</label><button id="scanClose">Cerrar</button></div>';
+const scanBtns='<div class="row" style="margin-top:12px"><label class="big" for="camIn" style="flex:1;min-height:52px;font-size:17px">Calificar la siguiente hoja</label><button id="scanClose">Cerrar</button></div>';
 async function scan(file){
-  location.hash='captura';scanMsg('<h2>Leyendo la hoja…</h2>');
+  if(!ex())return;
+  location.hash='revisar';scanMsg('<h2>Leyendo la hoja…</h2>');
   let img;
   try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}
   catch(err){try{img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}catch(err2){scanMsg('<h2>No pude abrir la foto</h2><p class="note">Prueba con otra imagen (JPG o PNG).</p>'+scanBtns);return}}
@@ -541,35 +592,96 @@ async function scan(file){
   const d=g.getImageData(0,0,W,H).data,R=new Uint8Array(W*H);for(let i=0;i<W*H;i++)R[i]=d[i*4];
   await new Promise(r=>setTimeout(r,20));
   const e=ex(),res=omr(R,W,H,e);
-  if(res.err){scanMsg(`<h2>No pude leer la hoja</h2><p class="note">${res.err=='corners'?'No encontré las cuatro esquinas negras. Toma la foto de frente, sin sombras fuertes y con toda la hoja dentro de la imagen.':'Encontré las esquinas pero no la marca pequeña junto a la esquina de arriba. Usa una hoja impresa desde esta app (pestaña Hojas de respuestas).'}</p>`+scanBtns);scanBox.querySelector('h2').after(cv);return}
+  if(res.err){scanMsg(`<h2>No pude leer la hoja</h2><p class="note">${res.err=='corners'?'No encontré las cuatro esquinas negras. Toma la foto de frente, sin sombras fuertes y con toda la hoja dentro de la imagen.':'Encontré las esquinas pero no la marca pequeña junto a la esquina de arriba. Usa una hoja impresa desde esta app.'}</p>`+scanBtns);scanBox.querySelector('h2').after(cv);return}
   if(!e.st.length)e.st.push({id:uidGen(),name:'Alumno 1',a:Array(e.n).fill('')});
   let who;
   if(res.num>0&&res.num<=e.st.length){sel=res.num-1;who=`Número de lista ${res.num}: <b>${esc(e.st[sel].name)}</b>.`}
-  else who=`${res.num>0?`El número de lista ${res.num} no está en tu lista`:'No pude leer el número de lista'}; lo guardé en <b>${esc(e.st[sel].name)}</b>, el alumno seleccionado. Cámbialo si no es correcto.`;
-  const s=e.st[sel],had=s.a.some(Boolean);s.a=res.ans;
+  else who=`${res.num>0?`El número de lista ${res.num} no está en tu lista`:'No pude leer el número de lista'}; lo guardé en <b>${esc(e.st[sel].name)}</b>. Cámbialo arriba si no es correcto.`;
+  const s=e.st[sel],had=done(s);s.a=res.ans;
   g.lineWidth=Math.max(2,W/400);
   res.marks.forEach(([x,y,bad])=>{const [u,v]=res.f(x,y),[u2,v2]=res.f(x+3,y);g.strokeStyle=bad?'#ff3b1f':'#19c37d';g.beginPath();g.arc(u,v,Math.hypot(u2-u,v2-v),0,7);g.stroke()});
   const r=score(e,s);
-  scanMsg(`<h2>Calificación ${fmt(e,r.g)} · ${r.c} de ${r.k} aciertos</h2><p class="note">${who}${had?' Sus respuestas anteriores se reemplazaron.':''} Revisa abajo y corrige tocando los círculos si hace falta.</p>`+
+  scanMsg(`<h2>${fmt(e,r.g)} · ${r.c} de ${r.k} aciertos</h2><p class="note">${who}${had?' Sus respuestas anteriores se reemplazaron.':''} Revisa abajo y corrige tocando los círculos si hace falta.</p>`+
     (res.flags.length?`<ul>${res.flags.map(x=>`<li>${esc(x)}: quedó sin respuesta</li>`).join('')}</ul>`:'')+scanBtns);
   scanBox.querySelector('p').after(cv);
-  touch();renderCap();refresh();
+  touch();renderRev();
 }
-$('#camIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)scan(f)});
-document.addEventListener('click',ev=>{if(ev.target.id=='scanClose'){scanBox.hidden=true;scanBox.innerHTML=''}});
 
-/* ---------- boot ---------- */
-let stored=null;try{stored=JSON.parse(localStorage.getItem('calif-examenes-v1')||'null')}catch(err){}
-exams=stored&&stored.length?stored:[sample()];
-render();
-useLocal=true;
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('#bkOut').addEventListener('click',()=>save(`Respaldo calificador ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,exams:exams.filter(e=>!e.sample)}),$('#saveSt'),'Respaldo listo'));
+/* ---------- pantallas ---------- */
+const TITLES={inicio:'Calificador',examen:'',clave:'Clave',revisar:'Revisar hojas',alumnos:'Alumnos',resultados:'Resultados',analisis:'Análisis por pregunta',hojas:'Hojas de respuestas',ajustes:'Ajustes del examen'};
+function view(){
+  let v=location.hash.slice(1);if(!(v in TITLES))v='inicio';
+  if(v!='inicio'&&!ex())v='inicio';
+  Object.keys(TITLES).forEach(x=>$('#v-'+x).hidden=x!=v);
+  $('#back').hidden=v=='inicio';$('#logo').hidden=v!='inicio';
+  $('#title').textContent=v=='inicio'?'Calificador':v=='examen'?ex().name:TITLES[v];
+  if(v!='revisar'){scanBox.hidden=true;scanBox.innerHTML=''}
+  const e=ex();if(e)fit(e);
+  ({inicio:renderHome,examen:renderExam,clave:renderKey,revisar:renderRev,alumnos:renderStu,resultados:renderRes,analisis:renderAna,hojas:renderHoja,ajustes:renderSet})[v]();
+  window.scrollTo(0,0);
+}
+function renderSet(){const e=ex();$('#fName').value=e.name;$('#fGroup').value=e.group;$('#fN').value=e.n;$('#fOpts').value=e.opts;$('#fScale').value=e.scale;$('#fPass').value=e.pass;$('#delEx').textContent='Eliminar examen'}
+function openEx(i){cur=i;sel=0;flush();location.hash='examen'}
+
+/* ---------- eventos ---------- */
+window.addEventListener('hashchange',view);
+$('#back').addEventListener('click',()=>{location.hash=location.hash.slice(1)=='examen'?'inicio':'examen'});
+$('#exCards').addEventListener('click',ev=>{const c=ev.target.closest('[data-ex]');if(c)openEx(+c.dataset.ex)});
+$('#newEx').addEventListener('click',()=>{exams.unshift(blank());touch();cur=0;flush();location.hash='ajustes';setTimeout(()=>{$('#fName').focus();$('#fName').select()},50)});
+$('#dupEx').addEventListener('click',()=>{const e=ex(),c=JSON.parse(JSON.stringify(e));Object.assign(c,{id:uidGen(),created:Date.now(),name:e.name+' (copia)',group:'',st:[]});delete c.sample;exams.unshift(c);cur=0;touch();renderSet()});
+$('#delEx').addEventListener('click',ev=>{const b=ev.target;if(b.textContent!='¿Seguro? Toca otra vez'){b.textContent='¿Seguro? Toca otra vez';return}exams.splice(cur,1);cur=-1;flush();location.hash='inicio'});
+[['#fName','name'],['#fGroup','group']].forEach(([id,k])=>$(id).addEventListener('input',ev=>{ex()[k]=ev.target.value;touch()}));
+$('#fN').addEventListener('change',ev=>{const v=Math.max(1,Math.min(100,Math.round(+ev.target.value)||1));ev.target.value=v;ex().n=v;fit(ex());touch()});
+$('#fOpts').addEventListener('change',ev=>{ex().opts=+ev.target.value;fit(ex());touch()});
+$('#fScale').addEventListener('change',ev=>{const e=ex(),v=+ev.target.value;if(v!=e.scale){e.pass=Math.round(e.pass*v/e.scale*10)/10;e.scale=v;$('#fPass').value=e.pass}touch()});
+$('#fPass').addEventListener('input',ev=>{ex().pass=+ev.target.value||0;touch()});
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('.bub');
+  if(b){const e=ex(),q=+b.dataset.q,l=b.dataset.l;
+    if(b.closest('#keyGrid')){e.key[q]=e.key[q]===l?'':l;renderKey()}
+    else{const s=e.st[sel];s.a[q]=s.a[q]===l?'':l;$('#stuFast').value=toStr(s.a);renderStuGrid()}
+    touch();return}
+  const t=ev.target;
+  if(t.id=='clrStu'){const e=ex();e.st[sel].a=Array(e.n).fill('');touch();renderRev()}
+  if(t.id=='scanClose'){scanBox.hidden=true;scanBox.innerHTML=''}
+  if(t.dataset&&t.dataset.del!==undefined){const i=+t.dataset.del;if(delArm===i){ex().st.splice(i,1);delArm=-1;touch()}else delArm=i;renderStu()}
+});
+document.addEventListener('input',ev=>{
+  const e=ex();if(!e)return;
+  if(ev.target.id=='stuFast'){const s=e.st[sel],a=parse(ev.target.value,e);s.a=Array.from({length:e.n},(_,i)=>a[i]||'');renderStuGrid();touch()}
+  if(ev.target.id=='keyFast'){const a=parse(ev.target.value,e);e.key=Array.from({length:e.n},(_,i)=>a[i]||'');renderKey();touch()}
+  if(ev.target.id=='stuName'){e.st[sel].name=ev.target.value;touch()}
+});
+document.addEventListener('keydown',ev=>{if(ev.target.id=='stuFast'&&ev.key=='Enter'){ev.preventDefault();if(sel<ex().st.length-1){sel++;renderRev();$('#stuFast').focus()}}});
+$('#stuSel').addEventListener('change',ev=>{sel=+ev.target.value;renderRev()});
+$('#prevS').addEventListener('click',()=>{if(sel>0){sel--;renderRev()}});
+$('#nextS').addEventListener('click',()=>{if(sel<ex().st.length-1){sel++;renderRev()}});
+$('#addStu').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#newStu').value.trim();if(!v)return;const e=ex();e.st.push({id:uidGen(),name:v,a:Array(e.n).fill('')});$('#newStu').value='';touch();renderStu()});
+$('#pasteBtn').addEventListener('click',()=>{const n=addNames($('#paste').value.split(/\n/).map(x=>x.trim()).filter(Boolean));$('#paste').value='';$('#impMsg').textContent=n?`Agregué ${n} ${n==1?'alumno':'alumnos'}.`:'';renderStu()});
+$('#xlsIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importFile(f)});
+$('#camIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)scan(f)});
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',renderHoja));
+$('#pdfBtn').addEventListener('click',makePDF);
+$('#copyRes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tableText('\t'));$('#resMsg').textContent='Tabla copiada. Pégala en Excel o Google Sheets.'}catch(err){$('#resMsg').textContent='No se pudo copiar en este navegador.'}});
+$('#csvRes').addEventListener('click',()=>{const e=ex();save(`Calificaciones - ${e.name}${e.group?' '+e.group:''}.csv`,'﻿'+tableText(','),$('#resMsg'),'Archivo listo.')});
+$('#bkOut').addEventListener('click',()=>save(`Respaldo calificador ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.json`,JSON.stringify({app:'calificador',v:1,exams:exams.filter(e=>!e.sample)}),$('#homeMsg'),'Respaldo listo.'));
 $('#bkIn').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());const list=(d.exams||[]).filter(x=>x&&x.id&&Array.isArray(x.key)&&Array.isArray(x.st));if(!list.length)throw 0;
-    list.forEach(x=>{const i=exams.findIndex(e=>e.id===x.id);if(i>=0)exams[i]=x;else exams.push(x)});exams=exams.filter(e=>!e.sample);cur=exams.length-1;sel=0;render();flush();$('#saveSt').textContent=`Restaurados ${list.length} exámenes`}
-  catch(err){$('#saveSt').textContent='Ese archivo no es un respaldo válido'}});
+    exams=exams.filter(e=>!e.sample);list.forEach(x=>{const i=exams.findIndex(e=>e.id===x.id);if(i>=0)exams[i]=x;else exams.push(x)});flush();renderHome();$('#homeMsg').textContent=`Restauré ${list.length} ${list.length==1?'examen':'exámenes'}.`}
+  catch(err){$('#homeMsg').textContent='Ese archivo no es un respaldo válido.'}});
+let installEv=null;
+window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installEv=ev;$('#instBtn').hidden=false});
+window.addEventListener('appinstalled',()=>{$('#instBtn').hidden=true;$('#homeMsg').textContent='Listo: la app quedó instalada.'});
+$('#instBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(err){}installEv=null;$('#instBtn').hidden=true});
+
+/* ---------- inicio de la app ---------- */
+let stored=null;try{stored=JSON.parse(localStorage.getItem(KEY)||'null')}catch(err){}
+exams=stored&&stored.length?stored:[sample()];
+exams.forEach(fit);
+try{const id=localStorage.getItem('calif-cur');cur=exams.findIndex(e=>e.id===id)}catch(err){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+view();
 }
 </script>
 </body>
